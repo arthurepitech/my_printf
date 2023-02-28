@@ -1,0 +1,31 @@
+[
+  {
+    "name": "Emscripten runtime",
+    "part": "The JavaScript glue of my_printf's WebAssembly module, and Emscripten's system code compiled into it",
+    "version": "7.0.1",
+    "licence": "MIT",
+    "url": "https://github.com/emscripten-core/emscripten",
+    "text": "emscripten.txt",
+    "shippedWith": "src/wasm/",
+    "pinnedIn": { "file": "Makefile", "pattern": "emscripten/emsdk:([0-9.]+)" }
+  },
+  {
+    "name": "musl libc",
+    "part": "The C library compiled into the WebAssembly, as modified by Emscripten 7.0.1: vsnprintf, the reference of free mode",
+    "version": "1.2.6",
+    "licence": "MIT",
+    "url": "https://musl.libc.org",
+    "text": "musl.txt",
+    "shippedWith": "src/wasm/"
+  },
+  {
+    "name": "dlmalloc",
+    "part": "The memory allocator compiled into the WebAssembly by Emscripten 7.0.1",
+    "version": "2.8.6",
+    "licence": "CC0-1.0",
+    "url": "https://gee.cs.oswego.edu/dl/html/malloc.html",
+    "text": null,
+    "note": "Released to the public domain: no notice is required.",
+    "shippedWith": "src/wasm/"
+  }
+]

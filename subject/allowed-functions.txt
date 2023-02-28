@@ -1,0 +1,9 @@
+# my_printf, B-CPE-101 (edition 1.2): "The whole libC is forbidden, except
+# va_start, va_end, va_arg, malloc, free and write." va_start, va_end and
+# va_arg are macros of <stdarg.h>: they never show up as imported symbols.
+va_start
+va_end
+va_arg
+malloc
+free
+write
