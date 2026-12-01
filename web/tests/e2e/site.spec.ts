@@ -158,6 +158,7 @@ test.describe("once loaded", () => {
     await expect(playground(page).locator(".result__bytes").first()).toHaveText("[101]");
     await expect(playground(page).locator(".pg__verdict")).toContainText("musl is no reference here");
     await expect(playground(page).locator(".pg__verdict .badge--diff")).toHaveCount(0);
+    await expect(playground(page).locator(".result .is-diff")).toHaveCount(0);
     await expect(playground(page).locator(".pg__bonus")).toContainText("follow glibc's meaning");
   });
 

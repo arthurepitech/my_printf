@@ -170,7 +170,10 @@ export class PlaygroundView {
     counts.forEach((row, index) => (row.input.value = String(mine.counts[index] ?? "")));
     const segments = parseFormat(unescapeText(this.format.value));
     const notes = muslNotes(segments, argumentSlots(segments), values);
-    const [kind, label, explanation] = VERDICTS[referenceVerdict(compareResults(mine, reference).identical, notes)];
+    const verdict = referenceVerdict(compareResults(mine, reference).identical, notes);
+    const [kind, label, explanation] = VERDICTS[verdict];
+    // Without a valid reference, no byte is marked as different.
+    const compared = verdict !== "no-reference";
     const parts: HTMLElement[] = [h("div", { class: "pg__verdict" }, badge(kind, label), explanation === null ? null : h("p", {}, explanation))];
     if (usesBonus(segments)) parts.push(h("p", { class: "pg__bonus" }, BONUS_NOTE));
     this.results.replaceChildren(
@@ -178,8 +181,8 @@ export class PlaygroundView {
       h(
         "div",
         { class: "case__results" },
-        resultNode({ title: "my_printf", detail: "WebAssembly, this tab", result: mine, other: reference, mine: true }),
-        resultNode({ title: this.referenceName, detail: "the C library of this build", result: reference, other: mine }),
+        resultNode({ title: "my_printf", detail: "WebAssembly, this tab", result: mine, other: compared ? reference : null, mine: true }),
+        resultNode({ title: this.referenceName, detail: "the C library of this build", result: reference, other: compared ? mine : null }),
       ),
       notes.length === 0
         ? h("p", { class: "pg__notes-none" }, "No known difference between musl and glibc for this format.")
