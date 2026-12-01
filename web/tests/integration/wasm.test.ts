@@ -13,7 +13,7 @@ import { fromLatin1, latin1 } from "../../src/core/values";
  * The WebAssembly build must print exactly what glibc printed on x86-64 for
  * every case that does not depend on the size of long or pointers.
  */
-const groups = buildLibrary(casesDocument as unknown as CasesDocument, referenceDocument as unknown as ReferenceDocument);
+const groups = buildLibrary(casesDocument as unknown as CasesDocument, referenceDocument as unknown as ReferenceDocument, null, "");
 const cases = groups.flatMap((group) => group.cases);
 let module: PrintfModule;
 

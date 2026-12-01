@@ -1,12 +1,11 @@
 import { h } from "./dom";
 
-export type BadgeKind = "same" | "diff" | "native" | "pending";
+export type BadgeKind = "same" | "diff" | "unverified";
 
 const TEXT: Record<BadgeKind, string> = {
   same: "Identical",
   diff: "Different",
-  native: "x86-64 only",
-  pending: "Not run yet",
+  unverified: "Not verified",
 };
 
 export function badge(kind: BadgeKind, text = TEXT[kind]): HTMLElement {

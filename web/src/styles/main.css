@@ -709,8 +709,45 @@ h1 span {
   color: var(--diff);
 }
 
-.badge--native {
-  color: var(--part-width);
+.badge--unverified {
+  border-color: rgba(227, 179, 65, 0.45);
+  background: rgba(227, 179, 65, 0.1);
+  color: var(--part-flags);
+}
+
+.case__badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.case__live-note {
+  margin: 0;
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--part-width);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.library__recording {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--same-line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.library__recording--stale,
+.library__recording--missing {
+  border-left-color: var(--part-flags);
+  color: var(--part-flags);
+}
+
+.library__summary.is-unverified {
+  color: var(--part-flags);
 }
 
 .chips {
@@ -881,6 +918,10 @@ h1 span {
 
 .case--diff > article {
   border-color: var(--diff-line);
+}
+
+.case--unverified > article {
+  border-color: rgba(227, 179, 65, 0.45);
 }
 
 .case__head {

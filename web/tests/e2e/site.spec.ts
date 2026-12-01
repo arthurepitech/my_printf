@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const cases = JSON.parse(readFileSync(new URL("../../../tests/golden/cases.json", import.meta.url), "utf8")) as {
   groups: { cases: { native?: string }[] }[];
@@ -7,6 +7,11 @@ const cases = JSON.parse(readFileSync(new URL("../../../tests/golden/cases.json"
 const allCases = cases.groups.flatMap((group) => group.cases);
 const nativeOnly = allCases.filter((item) => "native" in item).length;
 const runHere = allCases.length - nativeOnly;
+
+/** my_printf's x86-64 recording, made by make native before the build (always in CI). */
+const nativeFile = new URL("../../../tests/golden/native.json", import.meta.url);
+const native = existsSync(nativeFile) ? (JSON.parse(readFileSync(nativeFile, "utf8")) as { commit: string }) : null;
+if (native === null && process.env.CI) throw new Error("the CI must build the site after make native");
 
 const library = (page: Page) => page.locator("#library-app");
 const playground = (page: Page) => page.locator("#playground-app");
@@ -39,8 +44,13 @@ test.describe("once loaded", () => {
   test("runs the whole library in the browser, all green", async ({ page }) => {
     await page.getByRole("button", { name: "Run every case" }).click();
     const summary = page.getByRole("status");
-    await expect(summary).toContainText(new RegExp(`^${runHere} of ${runHere} cases identical to glibc`));
-    await expect(summary).toContainText(`${nativeOnly} more are x86-64 only`);
+    if (native === null) {
+      await expect(summary).toContainText(new RegExp(`^${runHere} of ${allCases.length} cases identical to glibc: ${runHere} run live`));
+      await expect(summary).toContainText(`${nativeOnly} more are not verified: this build has no x86-64 recording`);
+    } else {
+      await expect(summary).toContainText(new RegExp(`^${allCases.length} of ${allCases.length} cases identical to glibc: ${runHere} run live in this tab`));
+      await expect(summary).toContainText(`${nativeOnly} from the x86-64 recording of this commit (${native.commit.slice(0, 7)})`);
+    }
     await expect(library(page).locator(".topic--diff")).toHaveCount(0);
     await expect(library(page).locator(".topic--same")).toHaveCount(cases.groups.length);
   });
@@ -56,12 +66,21 @@ test.describe("once loaded", () => {
     await expect(tie.locator(".badge--same")).toBeVisible();
   });
 
-  test("explains a case that only runs on x86-64", async ({ page }) => {
+  test("shows my_printf's x86-64 recording where WebAssembly cannot run it", async ({ page }) => {
     await page.getByRole("button", { name: /^Long double: L/ }).click();
     const hex = library(page).locator(".case").filter({ hasText: 'printf("[%La]", 1.0L)' });
-    await expect(hex.locator(".badge--native")).toBeVisible();
-    await expect(hex).toContainText("WebAssembly has a 128 bit long double");
-    await expect(hex).toContainText("[0x8p-3]");
+    await expect(hex).toContainText("Not run live in this tab: WebAssembly has no x87 80 bit long double");
+    const mine = hex.locator(".result").first();
+    if (native === null) {
+      await expect(hex.locator(".badge--unverified")).toHaveText("Not verified");
+      await expect(mine).toContainText("no x86-64 recording");
+      return;
+    }
+    await expect(hex.locator(".badge--same")).toHaveText("Identical");
+    await expect(hex.getByText("x86-64 recording", { exact: true })).toBeVisible();
+    await expect(mine).toContainText(`recorded on x86-64 for this commit (${native.commit.slice(0, 7)})`);
+    await expect(mine.locator(".result__bytes")).toHaveText("[0x8p-3]");
+    await expect(hex.locator(".result").nth(1).locator(".result__bytes")).toHaveText("[0x8p-3]");
   });
 
   test("finds the arguments of a typed format and runs it", async ({ page }) => {
@@ -115,6 +134,8 @@ test.describe("on a 360 px wide phone", () => {
   test.use({ viewport: { width: 360, height: 780 } });
 
   test("never scrolls sideways, even on long outputs", async ({ page }) => {
+    // The heaviest test: the whole library, three topics and a long format.
+    test.setTimeout(60_000);
     await page.goto("/");
     await page.getByRole("button", { name: "Run every case" }).click();
     for (const topic of ["Limits and errors", "Fixed point: %f and %F", "Length modifiers: hh, h, l, ll, j, z, t, wN"]) {
@@ -180,7 +201,7 @@ test("works under the production Content Security Policy", async ({ page }) => {
   });
   await page.goto("/");
   await page.getByRole("button", { name: "Run every case" }).click();
-  await expect(page.getByRole("status")).toContainText(`${runHere} of ${runHere} cases identical`);
+  await expect(page.getByRole("status")).toContainText(`${runHere} run live in this tab`);
   await typeFormat(page, "[%5.2f|%p]");
   await expect(page.locator(".pg__verdict")).toBeVisible();
   expect(problems).toEqual([]);

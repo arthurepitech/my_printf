@@ -55,18 +55,18 @@
         {"id": "hu", "format": "[%hu]", "args": [["int", "-1"]]},
         {"id": "hhx", "format": "[%hhx]", "args": [["int", "0x1ff"]]},
         {"id": "long-small", "format": "[%ld]", "args": [["long", "-42"]]},
-        {"id": "long-max", "format": "[%ld]", "args": [["long", "LONG_MAX"]], "native": "long is 32 bits in WebAssembly"},
-        {"id": "unsigned-long-max", "format": "[%lu]", "args": [["unsigned long", "ULONG_MAX"]], "native": "long is 32 bits in WebAssembly"},
+        {"id": "long-max", "format": "[%ld]", "args": [["long", "LONG_MAX"]], "native": "in WebAssembly a long has 32 bits, too few for the LONG_MAX of x86-64"},
+        {"id": "unsigned-long-max", "format": "[%lu]", "args": [["unsigned long", "ULONG_MAX"]], "native": "in WebAssembly an unsigned long has 32 bits, too few for the ULONG_MAX of x86-64"},
         {"id": "long-long-min", "format": "[%lld]", "args": [["long long", "LLONG_MIN"]]},
         {"id": "long-long-max", "format": "[%llu]", "args": [["unsigned long long", "ULLONG_MAX"]]},
         {"id": "long-long-hex", "format": "[%llx]", "args": [["unsigned long long", "0xdeadbeefcafef00dULL"]]},
         {"id": "intmax", "format": "[%jd]", "args": [["intmax_t", "INTMAX_MIN"]]},
         {"id": "uintmax", "format": "[%ju]", "args": [["uintmax_t", "UINTMAX_MAX"]]},
         {"id": "size", "format": "[%zu]", "args": [["size_t", "42"]]},
-        {"id": "size-max", "format": "[%zu]", "args": [["size_t", "SIZE_MAX"]], "native": "size_t is 32 bits in WebAssembly"},
+        {"id": "size-max", "format": "[%zu]", "args": [["size_t", "SIZE_MAX"]], "native": "in WebAssembly size_t has 32 bits, so SIZE_MAX is a smaller number"},
         {"id": "size-signed", "format": "[%zd]", "args": [["size_t", "SIZE_MAX"]], "note": "%zd reads the same bits as a signed number: -1."},
         {"id": "ptrdiff", "format": "[%td]", "args": [["ptrdiff_t", "-5"]]},
-        {"id": "ptrdiff-hex", "format": "[%tx]", "args": [["ptrdiff_t", "-1"]], "native": "ptrdiff_t is 32 bits in WebAssembly"},
+        {"id": "ptrdiff-hex", "format": "[%tx]", "args": [["ptrdiff_t", "-1"]], "native": "in WebAssembly ptrdiff_t has 32 bits, so -1 has 8 hexadecimal digits instead of 16"},
         {"id": "big-l-integer", "format": "[%Ld]", "args": [["long long", "1LL << 40"]], "note": "glibc accepts L (and q) as ll for integers."},
         {"id": "q-integer", "format": "[%qx]", "args": [["long long", "255"]]},
         {"id": "w8", "format": "[%w8d]", "args": [["int", "300"]], "note": "C23: w8 means int8_t."},
@@ -195,7 +195,7 @@
         {"id": "pointer-plus", "format": "[%+p|% p]", "args": [["pointer", "0xbeef"], ["pointer", "0xbeef"]], "note": "glibc keeps the + and space flags for pointers."},
         {"id": "pointer-null-width", "format": "[%8p]", "args": [["pointer", "0"]]},
         {"id": "pointer-null-precision", "format": "[%.2p|%08p]", "args": [["pointer", "0"], ["pointer", "0"]], "note": "(nil) is never cut, and padded with spaces."},
-        {"id": "pointer-64-bit", "format": "[%p]", "args": [["pointer", "0x7ffe12345678"]], "native": "pointers are 32 bits in WebAssembly"},
+        {"id": "pointer-64-bit", "format": "[%p]", "args": [["pointer", "0x7ffe12345678"]], "native": "in WebAssembly a pointer has 32 bits, too few for this 64 bit address"},
         {"id": "count", "format": "abc%n", "args": [["count", "int"]]},
         {"id": "count-twice", "format": "%d%n|%n", "args": [["int", "12345"], ["count", "int"], ["count", "int"]]},
         {"id": "count-width-ignored", "format": "[%5n]", "args": [["count", "int"]], "note": "Width does nothing for %n."},
@@ -318,9 +318,9 @@
         {"id": "smallest", "format": "[%Le]", "args": [["long double", "LDBL_TRUE_MIN"]]},
         {"id": "negative-zero", "format": "[%Lf]", "args": [["long double", "-0.0L"]]},
         {"id": "ll-float", "format": "[%llf]", "args": [["long double", "2.5L"]], "note": "glibc also reads a long double for ll."},
-        {"id": "hex-one", "format": "[%La]", "args": [["long double", "1.0L"]], "note": "The x87 format stores its leading bit: glibc prints 0x8p-3.", "native": "WebAssembly has a 128 bit long double, printed 0x1p+0"},
-        {"id": "hex-three", "format": "[%La]", "args": [["long double", "3.0L"]], "native": "WebAssembly has a 128 bit long double"},
-        {"id": "hex-round-carry", "format": "[%.0La]", "args": [["long double", "15.5L"]], "note": "0xf.8 rounds up to 0x10: printed 0x1p+4.", "native": "WebAssembly has a 128 bit long double"},
+        {"id": "hex-one", "format": "[%La]", "args": [["long double", "1.0L"]], "note": "The x87 format stores its leading bit: glibc prints 0x8p-3.", "native": "WebAssembly has no x87 80 bit long double, the format whose layout %La shows"},
+        {"id": "hex-three", "format": "[%La]", "args": [["long double", "3.0L"]], "native": "WebAssembly has no x87 80 bit long double, the format whose layout %La shows"},
+        {"id": "hex-round-carry", "format": "[%.0La]", "args": [["long double", "15.5L"]], "note": "0xf.8 rounds up to 0x10: printed 0x1p+4.", "native": "WebAssembly has no x87 80 bit long double, the format whose layout %La shows"},
         {"id": "upper-special", "format": "[%LG|%LF]", "args": [["long double", "INFINITY"], ["long double", "-NAN"]]}
       ]
     },
@@ -344,7 +344,7 @@
         {"id": "star-as-conversion", "format": "[%5*d]", "args": [["int", "3"]]},
         {"id": "double-point", "format": "[%..3d]", "args": []},
         {"id": "star-left-keeps-zero", "format": "[%0*y]", "args": [["int", "-9"]], "note": "A - among the flags cancels 0; the - of a negative * width does not."},
-        {"id": "star-int-min", "format": "[%*y]", "args": [["int", "INT_MIN"]], "note": "glibc negates INT_MIN in an int, which stays negative, then prints it as an unsigned long.", "native": "unsigned long is 32 bits in WebAssembly"}
+        {"id": "star-int-min", "format": "[%*y]", "args": [["int", "INT_MIN"]], "note": "glibc negates INT_MIN in an int, which stays negative, then prints it as an unsigned long.", "native": "in WebAssembly an unsigned long has 32 bits, so the number glibc prints back would be shorter"}
       ]
     },
     {

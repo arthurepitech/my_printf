@@ -19,17 +19,48 @@ export interface CasesDocument {
   }[];
 }
 
+interface RecordedSnprintf {
+  returned: number;
+  errno: ErrorName | null;
+  output: string;
+  counts: number[];
+}
+
 /** What glibc did with each case, tests/golden/glibc.json (recorded in CI). */
 export interface ReferenceDocument {
   library: string;
   machine: string;
-  cases: Record<
-    string,
-    {
-      args: { type: string; value?: string; bits?: string }[];
-      snprintf: { returned: number; errno: ErrorName | null; output: string; counts: number[] };
-    }
-  >;
+  cases: Record<string, { args: { type: string; value?: string; bits?: string }[]; snprintf: RecordedSnprintf }>;
+}
+
+/**
+ * What my_printf itself printed on x86-64 for the cases WebAssembly cannot
+ * run, tests/golden/native.json: written by make native in CI, for one commit.
+ */
+export interface NativeDocument {
+  commit: string;
+  machine: { os: string; libc: string; arch: string; cpu: string };
+  cases: Record<string, { snprintf: RecordedSnprintf }>;
+}
+
+/**
+ * How far the x86-64 recording can be trusted for this build: it must exist
+ * and come from the very commit the page was built from.
+ */
+export type RecordingStatus =
+  | { kind: "current"; commit: string; machine: NativeDocument["machine"] }
+  | { kind: "stale"; commit: string; build: string; machine: NativeDocument["machine"] }
+  | { kind: "missing" };
+
+export type Recording =
+  | { kind: "current"; result: RunResult; commit: string }
+  | { kind: "stale"; result: RunResult; commit: string; build: string }
+  | { kind: "missing" };
+
+interface NativeCase {
+  /** Why WebAssembly cannot run the case, in plain words. */
+  reason: string;
+  recording: Recording;
 }
 
 interface CaseArgument {
@@ -46,8 +77,8 @@ export interface LibraryCase {
   args: CaseArgument[];
   note: string | null;
   buffer: number;
-  /** Why the case cannot run in WebAssembly, or null. */
-  native: string | null;
+  /** Set when the case cannot run in WebAssembly. */
+  native: NativeCase | null;
   reference: RunResult;
 }
 
@@ -82,16 +113,43 @@ function argumentValue(type: string, text: string | null, recorded: { value?: st
   throw new Error(`unknown argument type ${type}`);
 }
 
-/** Joins the case table with the glibc results; every case must have one. */
-export function buildLibrary(cases: CasesDocument, reference: ReferenceDocument): LibraryGroup[] {
+function recorded(snprintf: RecordedSnprintf): RunResult {
+  return {
+    returned: snprintf.returned,
+    errno: snprintf.errno,
+    output: latin1(snprintf.output),
+    counts: snprintf.counts.map((count) => BigInt(count)),
+  };
+}
+
+export function recordingStatus(native: NativeDocument | null, buildCommit: string): RecordingStatus {
+  if (native === null) return { kind: "missing" };
+  if (native.commit !== buildCommit || buildCommit === "" || buildCommit.endsWith("-dirty"))
+    return { kind: "stale", commit: native.commit, build: buildCommit, machine: native.machine };
+  return { kind: "current", commit: native.commit, machine: native.machine };
+}
+
+function recording(key: string, native: NativeDocument | null, status: RecordingStatus): Recording {
+  const entry = native?.cases[key];
+  if (entry === undefined || status.kind === "missing") return { kind: "missing" };
+  if (status.kind === "stale") return { kind: "stale", result: recorded(entry.snprintf), commit: status.commit, build: status.build };
+  return { kind: "current", result: recorded(entry.snprintf), commit: status.commit };
+}
+
+/**
+ * Joins the case table with glibc's results (every case must have one) and
+ * with my_printf's x86-64 recording, for the cases marked native.
+ */
+export function buildLibrary(cases: CasesDocument, reference: ReferenceDocument, native: NativeDocument | null, buildCommit: string): LibraryGroup[] {
+  const status = recordingStatus(native, buildCommit);
   return cases.groups.map((group) => ({
     id: group.id,
     title: group.title,
     summary: group.summary,
     cases: group.cases.map((item) => {
       const key = `${group.id}/${item.id}`;
-      const recorded = reference.cases[key];
-      if (recorded === undefined) throw new Error(`no glibc result for ${key}`);
+      const glibc = reference.cases[key];
+      if (glibc === undefined) throw new Error(`no glibc result for ${key}`);
       return {
         key,
         group: group.id,
@@ -99,17 +157,12 @@ export function buildLibrary(cases: CasesDocument, reference: ReferenceDocument)
         args: item.args.map(([type, text], index) => ({
           type,
           text: text ?? "NULL",
-          value: argumentValue(type, text, recorded.args[index]),
+          value: argumentValue(type, text, glibc.args[index]),
         })),
         note: item.note ?? null,
         buffer: item.buffer ?? DEFAULT_BUFFER,
-        native: item.native ?? null,
-        reference: {
-          returned: recorded.snprintf.returned,
-          errno: recorded.snprintf.errno,
-          output: latin1(recorded.snprintf.output),
-          counts: recorded.snprintf.counts.map((count) => BigInt(count)),
-        },
+        native: item.native === undefined ? null : { reason: item.native, recording: recording(key, native, status) },
+        reference: recorded(glibc.snprintf),
       };
     }),
   }));

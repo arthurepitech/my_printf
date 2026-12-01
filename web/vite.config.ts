@@ -1,8 +1,21 @@
+import { execFileSync } from "node:child_process";
 import { defineConfig } from "vitest/config";
+
+/** The commit being built: CI's, or the working copy's, marked -dirty when it has changes. */
+function buildCommit(): string {
+  if (process.env.GITHUB_SHA !== undefined) return process.env.GITHUB_SHA;
+  try {
+    return execFileSync("git", ["describe", "--always", "--dirty", "--abbrev=40"], { encoding: "utf8" }).trim();
+  } catch (error) {
+    console.warn(`no git commit for this build: ${error instanceof Error ? error.message : String(error)}`);
+    return "";
+  }
+}
 
 export default defineConfig({
   base: "./",
-  // The case table and glibc's results live in tests/golden, outside web/.
+  define: { __BUILD_COMMIT__: JSON.stringify(buildCommit()) },
+  // The case table and the recordings live in tests/golden, outside web/.
   server: { fs: { allow: [".."] } },
   build: {
     target: "es2022",
