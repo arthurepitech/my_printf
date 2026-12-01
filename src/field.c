@@ -14,7 +14,7 @@ void field_open(output_t *out, const spec_t *spec, const field_t *field)
 
     if (spec->width > field->length)
         padding = spec->width - field->length;
-    if (spec->flags & FLAG_MINUS)
+    if ((spec->flags & FLAG_MINUS) || field->unpadded)
         padding = 0;
     if (!field->zero_fill)
         output_repeat(out, ' ', padding);
@@ -23,21 +23,22 @@ void field_open(output_t *out, const spec_t *spec, const field_t *field)
         output_repeat(out, '0', padding);
 }
 
-void field_close(output_t *out, const spec_t *spec, size_t length)
+void field_close(output_t *out, const spec_t *spec, const field_t *field)
 {
-    if ((spec->flags & FLAG_MINUS) && spec->width > length)
-        output_repeat(out, ' ', spec->width - length);
+    if ((spec->flags & FLAG_MINUS) && !field->unpadded
+        && spec->width > field->length)
+        output_repeat(out, ' ', spec->width - field->length);
 }
 
 /* Text is always padded with spaces, even with the '0' flag. */
 void field_text(output_t *out, const spec_t *spec, const char *text,
     size_t length)
 {
-    field_t field = {"", 0, length, false};
+    field_t field = {"", 0, length, false, false};
 
     field_open(out, spec, &field);
     output_bytes(out, text, length);
-    field_close(out, spec, length);
+    field_close(out, spec, &field);
 }
 
 /* '-' for negative values, else '+' or ' ' when those flags ask for it. */

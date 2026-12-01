@@ -12,3 +12,4 @@ tests/golden/cases.gen.c
 tests/golden/cases.rec.c
 tests/golden/native.json
 .DS_Store
+bonus/obj/

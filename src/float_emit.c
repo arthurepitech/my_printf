@@ -12,7 +12,7 @@ bool float_is_upper(const spec_t *spec)
     return spec->conversion >= 'A' && spec->conversion <= 'Z';
 }
 
-/* "e+05", "e-308", "p+0": letter, sign, at least min_digits digits. */
+/* "e+05", "e-308", "p+0": letter, sign, at least min_digits (1 or 2). */
 size_t float_exponent(char *text, char letter, int exponent,
     size_t min_digits)
 {
@@ -28,7 +28,7 @@ size_t float_exponent(char *text, char letter, int exponent,
         digits[count++] = (char)('0' + magnitude % 10);
         magnitude /= 10;
     } while (magnitude != 0);
-    while (count < min_digits)
+    if (count < min_digits)
         digits[count++] = '0';
     while (count > 0)
         text[length++] = digits[--count];
@@ -77,7 +77,7 @@ void float_emit_special(output_t *out, const spec_t *spec,
     const char *word = value->kind == FLOAT_NAN ? "nan" : "inf";
     char text[4];
     size_t length = sign_prefix(spec, value->negative, text);
-    field_t field = {"", 0, length + 3, false};
+    field_t field = {"", 0, length + 3, false, false};
 
     for (int i = 0; i < 3; i++) {
         text[length] = float_is_upper(spec) ? (char)(word[i] - 32) : word[i];
@@ -85,5 +85,5 @@ void float_emit_special(output_t *out, const spec_t *spec,
     }
     field_open(out, spec, &field);
     output_bytes(out, text, length);
-    field_close(out, spec, length);
+    field_close(out, spec, &field);
 }

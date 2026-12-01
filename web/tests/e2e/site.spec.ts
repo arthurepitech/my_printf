@@ -108,6 +108,14 @@ test.describe("once loaded", () => {
     await expect(playground(page).locator(".pg__notes")).toContainText("glibc prints (nil), musl prints 0");
   });
 
+  test("does not compare errno, which the subject forbids", async ({ page }) => {
+    await page.getByRole("button", { name: /^Limits and errors/ }).click();
+    const failing = library(page).locator(".case").filter({ hasText: "abc%2147483648d" });
+    await expect(failing.locator(".badge--same")).toBeVisible();
+    await expect(failing.locator(".result").first()).toContainText("not compared: the subject forbids the C library, errno included");
+    await expect(failing.locator(".result").nth(1)).toContainText("EOVERFLOW");
+  });
+
   test("loads an example and stores the count of %n", async ({ page }) => {
     await page.getByRole("button", { name: /^Ties to even/ }).click();
     await expect(page.getByLabel("Format string")).toHaveValue("%.0f %.0f %.0f");

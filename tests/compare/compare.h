@@ -12,9 +12,10 @@
     #include <stddef.h>
 
 /*
-** Formats with my_vsnprintf and glibc's vsnprintf, then compares the
-** bytes, the return value and errno. When a target is watched (a "%n" is
-** in the format), the bytes stored there are compared too.
+** Formats with my_printf's engine and glibc's vsnprintf, then compares the
+** bytes and the return value. errno is not compared: the subject forbids
+** the C library, errno included. When a target is watched (a "%n" is in
+** the format), the bytes stored there are compared too.
 */
 bool compare(const char *format, ...);
 void compare_watch(void *target, size_t size);

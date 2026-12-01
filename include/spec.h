@@ -11,6 +11,7 @@
     #include <stdarg.h>
     #include <stdbool.h>
     #include <stddef.h>
+    #include "failure.h"
 
     #define FLAG_MINUS 0x01
     #define FLAG_PLUS 0x02
@@ -43,15 +44,19 @@ typedef enum length_e {
     LENGTH_WF64
 } length_t;
 
-/* va_list wrapped in a struct, so that it can be passed by address. */
+/*
+** The caller's va_list, by address: the C standard lets several functions
+** read it with va_arg that way, and the subject forbids va_copy.
+*/
 typedef struct args_s {
-    va_list list;
+    va_list *list;
 } args_t;
 
 /*
 ** width is unsigned: "%*d" with INT_MIN asks for 2^31 columns.
 ** conversion is '\0' when the format ends inside the specification.
-** error is EOVERFLOW (width or precision past INT_MAX) or EINVAL (bad wN).
+** error is FAILURE_OVERFLOW (width or precision past INT_MAX) or
+** FAILURE_INVALID (bad wN).
 */
 typedef struct spec_s {
     unsigned int flags;
@@ -60,7 +65,7 @@ typedef struct spec_s {
     length_t length;
     char conversion;
     const char *end;
-    int error;
+    failure_t error;
 } spec_t;
 
 /*

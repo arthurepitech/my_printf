@@ -50,9 +50,9 @@ Test(output, fails_past_int_max)
     output_to_string(&out, NULL, 0);
     output_repeat(&out, ' ', (size_t)INT_MAX);
     output_bytes(&out, "!", 1);
-    errno = 0;
+    errno = 4242;
     cr_assert_eq(output_finish(&out), -1);
-    cr_assert_eq(errno, EOVERFLOW);
+    cr_assert_eq(errno, 4242);
 }
 
 Test(output, writes_everything_to_a_descriptor)
@@ -81,10 +81,8 @@ Test(output, keeps_complete_blocks_on_failure)
     cr_assert_eq(pipe(fds), 0);
     output_to_fd(&out, fds[1], OUTPUT_BLOCK_PRINTF);
     output_repeat(&out, 'a', 300);
-    output_fail(&out, EINVAL);
-    errno = 0;
+    output_fail(&out, FAILURE_INVALID);
     cr_assert_eq(output_finish(&out), -1);
-    cr_assert_eq(errno, EINVAL);
     close(fds[1]);
     cr_assert_eq(read_pipe(fds[0], text, sizeof(text)), 256);
     close(fds[0]);
@@ -96,7 +94,6 @@ Test(output, reports_a_write_error)
 
     output_to_fd(&out, -5, OUTPUT_BLOCK_PRINTF);
     output_bytes(&out, "lost", 4);
-    errno = 0;
     cr_assert_eq(output_finish(&out), -1);
-    cr_assert_eq(errno, EBADF);
+    cr_assert_eq(out.error, FAILURE_WRITE);
 }

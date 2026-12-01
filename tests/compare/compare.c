@@ -12,7 +12,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "compare.h"
-#include "my_printf.h"
+#include "printer.h"
 
 #define BUFFER_SIZE 65536
 #define REPORT_LIMIT 40
@@ -76,14 +76,16 @@ typedef struct run_s {
     int error;
 } run_t;
 
-static run_t run_mine(const char *format, va_list args)
+/* The engine of my_snprintf, given the va_list by address. */
+static run_t run_mine(const char *format, va_list *args)
 {
+    printer_t printer;
     run_t run;
 
     memset(mine, 0x55, sizeof(mine));
-    errno = 0;
-    run.result = my_vsnprintf(mine, sizeof(mine), format, args);
-    run.error = run.result < 0 ? errno : 0;
+    output_to_string(&printer.out, mine, sizeof(mine));
+    run.result = printer_run(&printer, format, args);
+    run.error = 0;
     snapshot(0);
     return run;
 }
@@ -106,8 +108,8 @@ static void report(const char *format, run_t ours, run_t theirs,
     failures++;
     if (failures > REPORT_LIMIT)
         return;
-    fprintf(stderr, "DIFF format \"%s\" (errno %d vs %d%s)\n", format,
-        ours.error, theirs.error, same_count ? "" : ", %n differs");
+    fprintf(stderr, "DIFF format \"%s\" (glibc errno %d%s)\n", format,
+        theirs.error, same_count ? "" : ", %n differs");
     show("mine", mine, ours.result);
     show("glibc", reference, theirs.result);
 }
@@ -123,15 +125,14 @@ bool compare(const char *format, ...)
     va_start(args, format);
     va_copy(copy, args);
     snapshot(-1);
-    ours = run_mine(format, args);
+    ours = run_mine(format, &args);
     theirs = run_glibc(format, copy);
     va_end(copy);
     va_end(args);
     cases++;
     if (watched != NULL)
         same_count = memcmp(stored[0], stored[1], watched_size) == 0;
-    if (same_output(ours.result, theirs.result) && ours.error == theirs.error
-        && same_count)
+    if (same_output(ours.result, theirs.result) && same_count)
         return true;
     report(format, ours, theirs, same_count);
     return false;

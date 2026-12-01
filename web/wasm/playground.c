@@ -2,16 +2,16 @@
 ** EPITECH PROJECT, 2022
 ** my_printf
 ** File description:
-** WebAssembly entry points of the playground: my_vsnprintf, and the
-** vsnprintf of Emscripten's C library (musl) as a reference, on the same
-** arguments
+** WebAssembly entry points of the playground: the bonus build of my_printf
+** (the engine of my_snprintf), and the vsnprintf of Emscripten's C library
+** (musl) as a reference, on the same arguments
 */
 
 #include <errno.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
-#include "my_printf.h"
+#include "printer.h"
 
 /*
 ** In the wasm32 C ABI, a variadic call stores its arguments in a buffer
@@ -46,17 +46,17 @@ static playground_error_t error_kind(int result)
     return PLAYGROUND_OTHER;
 }
 
+/* my_printf sets no errno (the subject forbids it): nothing to report. */
 int playground_mine(char *buffer, size_t size, const char *format,
     void *arguments)
 {
+    printer_t printer;
     va_list list;
-    int result = 0;
 
     memcpy(&list, &arguments, sizeof(list));
-    errno = 0;
-    result = my_vsnprintf(buffer, size, format, list);
-    last_error = error_kind(result);
-    return result;
+    output_to_string(&printer.out, buffer, size);
+    last_error = PLAYGROUND_OK;
+    return printer_run(&printer, format, &list);
 }
 
 int playground_reference(char *buffer, size_t size, const char *format,

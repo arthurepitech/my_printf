@@ -11,11 +11,11 @@ void convert_char(printer_t *printer, const spec_t *spec)
 {
     char c = 0;
 
-    if (spec->conversion == 'C' || spec_is_wide(spec)) {
+    if (spec_is_wide(spec)) {
         convert_wide_char(printer, spec);
         return;
     }
-    c = (char)(unsigned char)va_arg(printer->args.list, int);
+    c = (char)(unsigned char)va_arg(*printer->args.list, int);
     field_text(&printer->out, spec, &c, 1);
 }
 
@@ -42,11 +42,11 @@ void convert_string(printer_t *printer, const spec_t *spec)
 {
     const char *text = NULL;
 
-    if (spec->conversion == 'S' || spec_is_wide(spec)) {
+    if (spec_is_wide(spec)) {
         convert_wide_string(printer, spec);
         return;
     }
-    text = va_arg(printer->args.list, const char *);
+    text = va_arg(*printer->args.list, const char *);
     if (text == NULL)
         text = null_string(spec);
     field_text(&printer->out, spec, text,

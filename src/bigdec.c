@@ -67,7 +67,8 @@ static uint32_t power(uint32_t base, int exponent)
 /*
 ** m / 2^n is m * 5^n / 10^n: the integer m * 5^n, then a decimal point
 ** n digits from the right. A few more zeros (pad) put the point between
-** two groups, and zero groups are added in front down to the units.
+** two groups. Groups in front of head read as zeros: none is written,
+** since a loop of zeros would compile to memset, which the subject forbids.
 */
 static void divide_by_power_of_two(bigdec_t *number, int decimals)
 {
@@ -78,10 +79,6 @@ static void divide_by_power_of_two(bigdec_t *number, int decimals)
     if (pad > 0)
         multiply_pass(number, power(10, pad));
     number->point = number->tail - (decimals + pad) / BIGDEC_GROUP;
-    while (number->head > number->point - 1) {
-        number->head--;
-        number->limbs[number->head] = 0;
-    }
 }
 
 /*

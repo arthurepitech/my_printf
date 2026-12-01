@@ -5,7 +5,6 @@
 ** Walks the format: copies the text, dispatches each specification
 */
 
-#include <errno.h>
 #include "printer.h"
 
 typedef struct conversion_s {
@@ -13,11 +12,12 @@ typedef struct conversion_s {
     converter_t convert;
 } conversion_t;
 
+/* The C99 conversions; bonus/ adds b, B, S and C through extension.c. */
 static const conversion_t CONVERSIONS[] = {
-    {"di", convert_signed}, {"uoxXbB", convert_unsigned},
-    {"cC", convert_char}, {"sS", convert_string}, {"p", convert_pointer},
-    {"n", convert_count}, {"%", convert_percent},
-    {"fFeEgG", convert_float}, {"aA", convert_hex_float}, {NULL, NULL}
+    {"di", convert_signed}, {"uoxX", convert_unsigned}, {"c", convert_char},
+    {"s", convert_string}, {"p", convert_pointer}, {"n", convert_count},
+    {"%", convert_percent}, {"fFeEgG", convert_float},
+    {"aA", convert_hex_float}, {NULL, NULL}
 };
 
 static converter_t find_converter(char letter)
@@ -28,7 +28,7 @@ static converter_t find_converter(char letter)
                 return CONVERSIONS[i].convert;
         }
     }
-    return NULL;
+    return letter != '\0' ? extension_converter(letter) : NULL;
 }
 
 /*
@@ -45,7 +45,7 @@ static bool rest_is_valid(const char *cursor)
             continue;
         }
         spec_parse(cursor + 1, NULL, true, &spec);
-        if (spec.error != 0)
+        if (spec.error != FAILURE_NONE)
             return false;
         cursor = spec.end;
     }
@@ -72,21 +72,22 @@ static bool needs_second_mode(const spec_t *spec, converter_t convert)
 }
 
 /*
-** In the first mode, an unfinished specification fails with EINVAL. In
-** the second one it is printed back, like any unknown conversion.
+** In the first mode, an unfinished specification fails (EINVAL in glibc).
+** In the second one it is printed back, like any unknown conversion.
 */
 static void run_spec(printer_t *printer, const spec_t *spec,
     const char *percent)
 {
     converter_t convert = find_converter(spec->conversion);
-    int error = spec->error;
+    failure_t error = spec->error;
 
-    if (error == 0 && !printer->lenient && needs_second_mode(spec, convert)) {
+    if (error == FAILURE_NONE && !printer->lenient
+        && needs_second_mode(spec, convert)) {
         if (spec->conversion == '\0' || !rest_is_valid(percent))
-            error = EINVAL;
-        printer->lenient = error == 0;
+            error = FAILURE_INVALID;
+        printer->lenient = error == FAILURE_NONE;
     }
-    if (error != 0) {
+    if (error != FAILURE_NONE) {
         output_fail(&printer->out, error);
         return;
     }
@@ -102,7 +103,7 @@ static int run_format(printer_t *printer, const char *format)
     size_t length = 0;
     spec_t spec;
 
-    while (*cursor != '\0' && printer->out.error == 0) {
+    while (*cursor != '\0' && printer->out.error == FAILURE_NONE) {
         length = 0;
         while (cursor[length] != '\0' && cursor[length] != '%')
             length++;
@@ -117,17 +118,11 @@ static int run_format(printer_t *printer, const char *format)
     return output_finish(&printer->out);
 }
 
-int printer_run(printer_t *printer, const char *format, va_list args)
+int printer_run(printer_t *printer, const char *format, va_list *args)
 {
-    int result = 0;
-
-    if (format == NULL) {
-        errno = EINVAL;
+    if (format == NULL)
         return -1;
-    }
     printer->lenient = false;
-    va_copy(printer->args.list, args);
-    result = run_format(printer, format);
-    va_end(printer->args.list);
-    return result;
+    printer->args.list = args;
+    return run_format(printer, format);
 }

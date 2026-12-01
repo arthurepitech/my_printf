@@ -166,7 +166,7 @@ export class PlaygroundView {
       h(
         "div",
         { class: "case__results" },
-        resultNode({ title: "my_printf", detail: "WebAssembly, this tab", result: mine, other: reference }),
+        resultNode({ title: "my_printf", detail: "WebAssembly, this tab", result: mine, other: reference, mine: true }),
         resultNode({ title: this.referenceName, detail: "the C library of this build", result: reference, other: mine }),
       ),
       notes.length === 0

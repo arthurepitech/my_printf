@@ -4,7 +4,8 @@
 ** File description:
 ** Golden cases: my_snprintf, my_printf and my_dprintf against what glibc
 ** printed for the same calls (tests/golden/glibc.json). For each API: the
-** bytes, the return value, errno and the values stored by %n.
+** bytes, the return value and the values stored by %n. errno is not
+** compared: the subject forbids the C library, errno included.
 ** Usage: golden_tests [--skip-huge]
 **        golden_tests --native COMMIT > tests/golden/native.json
 ** With --native, only the cases WebAssembly cannot run are checked, and
@@ -19,7 +20,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-#include "my_printf.h"
+#include "my_printf_bonus.h"
 
 #define SNPRINTF my_snprintf
 #define PRINTF my_printf
@@ -44,7 +45,6 @@ static bool check_snprintf(const golden_case_t *test,
 {
     bool same = capture->signal == 0
         && capture->result.returned == test->returned
-        && capture->result.error == test->error
         && capture->stored == test->stored_length
         && memcmp(capture->buffer, test->stored, test->stored_length) == 0
         && capture->buffer_intact && capture->count_count == test->count_count;
@@ -53,9 +53,9 @@ static bool check_snprintf(const golden_case_t *test,
         same = capture->counts[k] == test->counts[k];
     if (same)
         return true;
-    fprintf(stderr, "FAIL %s my_snprintf(\"%s\"): returned %d errno %d "
-        "(glibc %d errno %d)%s%s\n", test->key, test->format,
-        capture->result.returned, capture->result.error, test->returned,
+    fprintf(stderr, "FAIL %s my_snprintf(\"%s\"): returned %d "
+        "(glibc %d, errno %d)%s%s\n", test->key, test->format,
+        capture->result.returned, test->returned,
         test->error, capture->buffer_intact ? "" : ", wrote past the end",
         capture->signal != 0 ? ", crashed" : "");
     show_bytes("mine", capture->buffer, capture->stored);
@@ -70,13 +70,12 @@ static bool check_descriptor(const golden_case_t *test, int api,
     const char *name = api == API_PRINTF ? "my_printf" : "my_dprintf";
 
     if (capture->signal == 0 && capture->result.returned == expected->returned
-        && capture->result.error == expected->error
         && capture->result.length == expected->length
         && capture->result.hash == expected->hash)
         return true;
-    fprintf(stderr, "FAIL %s %s(\"%s\"): returned %d errno %d, %llu bytes "
-        "(glibc %d errno %d, %llu bytes)%s\n", test->key, name, test->format,
-        capture->result.returned, capture->result.error,
+    fprintf(stderr, "FAIL %s %s(\"%s\"): returned %d, %llu bytes "
+        "(glibc %d, errno %d, %llu bytes)%s\n", test->key, name, test->format,
+        capture->result.returned,
         capture->result.length, expected->returned, expected->error,
         expected->length, capture->signal != 0 ? ", crashed" : "");
     show_bytes("mine", capture->head, capture->result.length < HEAD_MAX

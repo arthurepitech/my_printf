@@ -11,12 +11,17 @@ WASM_FLAGS	=	-O2 -std=c11 -sMODULARIZE=1 -sEXPORT_ES6=1 -sEXPORT_NAME=create_pri
 				-sEXPORTED_RUNTIME_METHODS=HEAPU8 \
 				-sINCOMING_MODULE_JS_API=wasmBinary
 
+# The bonus build: the core sources with bonus/src/extension.c in place of
+# src/extension.c, as bonus/Makefile builds it.
+SOURCES		=	$(filter-out src/extension.c,$(patsubst ../%,%,$(wildcard ../src/*.c))) \
+				bonus/src/extension.c bonus/src/my_snprintf.c web/wasm/playground.c
+
 all: build
 
 wasm:
 	mkdir -p src/wasm
 	docker run --rm -v "$(CURDIR)/..":/src -w /src $(EMSDK_IMAGE) sh -c '\
-		emcc $(WASM_FLAGS) -Iinclude src/*.c web/wasm/playground.c \
+		emcc $(WASM_FLAGS) -Iinclude -Ibonus/include $(SOURCES) \
 		-o web/src/wasm/my_printf.mjs'
 
 node_modules: package.json

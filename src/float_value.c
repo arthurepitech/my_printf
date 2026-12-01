@@ -113,9 +113,9 @@ void float_from_long_double(long double number, float_value_t *value)
 void float_fetch(args_t *args, const spec_t *spec, float_value_t *value)
 {
     if (spec_is_long_double(spec))
-        float_from_long_double(va_arg(args->list, long double), value);
+        float_from_long_double(va_arg(*args->list, long double), value);
     else
-        float_from_double(va_arg(args->list, double), value);
+        float_from_double(va_arg(*args->list, double), value);
 }
 
 bool float_is_zero(const float_value_t *value)

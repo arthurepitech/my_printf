@@ -5,7 +5,6 @@
 ** Output path: descriptor staging buffer or bounded string
 */
 
-#include <errno.h>
 #include <unistd.h>
 #include "output.h"
 
@@ -19,7 +18,7 @@ void output_to_fd(output_t *out, int fd, size_t block)
     out->pending = 0;
     out->flushed = 0;
     out->total = 0;
-    out->error = 0;
+    out->error = FAILURE_NONE;
 }
 
 void output_to_string(output_t *out, char *string, size_t capacity)
@@ -30,7 +29,10 @@ void output_to_string(output_t *out, char *string, size_t capacity)
     out->capacity = capacity;
 }
 
-/* Short writes are resumed and EINTR retried; a write of 0 bytes is EIO. */
+/*
+** A short write is resumed. A failed one fails the call: telling EINTR
+** apart would need errno, which the subject forbids (glibc gives up too).
+*/
 void output_flush(output_t *out, size_t count)
 {
     size_t done = 0;
@@ -40,10 +42,8 @@ void output_flush(output_t *out, size_t count)
         written = write(out->fd, out->buffer + done, count - done);
         if (written > 0)
             done += (size_t)written;
-        if (written == 0)
-            out->error = EIO;
-        if (written < 0 && errno != EINTR)
-            out->error = errno;
+        else
+            out->error = FAILURE_WRITE;
     }
     out->flushed += done;
     out->pending = 0;

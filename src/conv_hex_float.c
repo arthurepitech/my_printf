@@ -106,12 +106,9 @@ static void emit_hex(output_t *out, const spec_t *spec,
 {
     hex_float_t hex;
     char prefix[3];
-    field_t field = {prefix, 0, 0, false};
+    field_t field = {prefix, 0, 0, false, unpadded};
     int precision = 0;
-    spec_t shown = *spec;
 
-    if (unpadded)
-        shown.width = 0;
     split_hex(value, &hex);
     precision = spec->precision < 0 ? hex.count : spec->precision;
     if (precision < hex.count)
@@ -121,9 +118,9 @@ static void emit_hex(output_t *out, const spec_t *spec,
     prefix[field.prefix_length++] = float_is_upper(spec) ? 'X' : 'x';
     field.length = field.prefix_length + hex_length(spec, &hex, precision);
     field.zero_fill = (spec->flags & FLAG_ZERO) && !(spec->flags & FLAG_MINUS);
-    field_open(out, &shown, &field);
+    field_open(out, spec, &field);
     emit_hex_body(out, spec, &hex, precision);
-    field_close(out, &shown, field.length);
+    field_close(out, spec, &field);
 }
 
 void convert_hex_float(printer_t *printer, const spec_t *spec)

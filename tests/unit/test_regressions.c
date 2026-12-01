@@ -23,13 +23,12 @@ Test(regressions, state_was_allocated_too_small, .init = cr_redirect_stdout)
 
 Test(regressions, return_value_counted_the_wrong_bytes)
 {
-    cr_assert_eq(my_snprintf(NULL, 0, "%d", -42), 3);
-    cr_assert_eq(my_snprintf(NULL, 0, "%d|", 7), 2);
-    cr_assert_eq(my_snprintf(NULL, 0, "%x|", 0x2a), 3);
-    cr_assert_eq(my_snprintf(NULL, 0, "%b|", 1), 2);
-    cr_assert_eq(my_snprintf(NULL, 0, "%p", (void *)0x1234), 6);
-    cr_assert_eq(my_snprintf(NULL, 0, "%+d", 5), 2);
-    cr_assert_eq(my_snprintf(NULL, 0, "%ld|", -1L), 3);
+    cr_assert_eq(test_snprintf(NULL, 0, "%d", -42), 3);
+    cr_assert_eq(test_snprintf(NULL, 0, "%d|", 7), 2);
+    cr_assert_eq(test_snprintf(NULL, 0, "%x|", 0x2a), 3);
+    cr_assert_eq(test_snprintf(NULL, 0, "%p", (void *)0x1234), 6);
+    cr_assert_eq(test_snprintf(NULL, 0, "%+d", 5), 2);
+    cr_assert_eq(test_snprintf(NULL, 0, "%ld|", -1L), 3);
 }
 
 Test(regressions, most_negative_values_printed_minus_zero)
@@ -53,7 +52,6 @@ Test(regressions, last_digit_of_small_values_was_lost)
 Test(regressions, large_values_printed_nothing)
 {
     EXPECT("37777777777|ffffffff|80000000", "%o|%x|%X", -1, -1, 0x80000000u);
-    EXPECT("11111111111111111111111111111111", "%b", UINT_MAX);
 }
 
 Test(regressions, upper_hex_prefix_was_lower)
@@ -130,9 +128,7 @@ Test(regressions, trailing_percent_read_past_the_format)
 {
     char buffer[8];
 
-    errno = 0;
-    cr_assert_eq(my_snprintf(buffer, sizeof(buffer), "abc%"), -1);
-    cr_assert_eq(errno, EINVAL);
+    cr_assert_eq(test_snprintf(buffer, sizeof(buffer), "abc%"), -1);
     cr_assert_str_eq(buffer, "abc");
 }
 
@@ -142,15 +138,8 @@ Test(regressions, write_errors_were_ignored)
 
     cr_assert_eq(pipe(fds), 0);
     close(fds[1]);
-    errno = 0;
-    cr_assert_eq(my_dprintf(fds[1], "lost"), -1);
-    cr_assert_eq(errno, EBADF);
+    cr_assert_eq(test_dprintf(fds[1], "lost"), -1);
     close(fds[0]);
-}
-
-Test(regressions, upper_s_is_a_wide_string_in_glibc)
-{
-    EXPECT("ab", "%S", L"ab");
 }
 
 Test(regressions, unknown_conversions_were_not_counted)
@@ -159,9 +148,20 @@ Test(regressions, unknown_conversions_were_not_counted)
     EXPECT("%5y", "%5y");
 }
 
-Test(regressions, negative_descriptor_is_ebadf)
+Test(regressions, negative_descriptor_fails)
 {
-    errno = 0;
-    cr_assert_eq(my_dprintf(-5, "%d", 42), -1);
-    cr_assert_eq(errno, EBADF);
+    cr_assert_eq(test_dprintf(-5, "%d", 42), -1);
+}
+
+/*
+** The subject forbids the C library, errno included: my_printf's own
+** failures leave it alone (a failed write(2) still sets it, by itself).
+*/
+Test(regressions, errno_is_left_alone)
+{
+    errno = 4242;
+    cr_assert_eq(test_snprintf(NULL, 0, "%2147483648d", 1), -1);
+    cr_assert_eq(test_snprintf(NULL, 0, "abc%"), -1);
+    cr_assert_eq(test_snprintf(NULL, 0, "%lc", (wint_t)0xe9), -1);
+    cr_assert_eq(errno, 4242);
 }

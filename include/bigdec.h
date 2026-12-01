@@ -25,8 +25,9 @@
     #define BIGDEC_LIMBS ((LDBL_MANT_DIG - LDBL_MIN_EXP) / BIGDEC_GROUP + 8)
 
 /*
-** Base 10^9 digits, most significant first: limbs[head] to limbs[tail - 1].
-** limbs[point - 1] holds the units, limbs[point] the first 9 decimals.
+** Base 10^9 digits, most significant first: limbs[head] to limbs[tail - 1];
+** groups outside that range read as zeros. limbs[point - 1] holds the
+** units, limbs[point] the first 9 decimals.
 ** A position p names the digit worth 10^p: 0 for units, -1 for tenths.
 */
 typedef struct bigdec_s {

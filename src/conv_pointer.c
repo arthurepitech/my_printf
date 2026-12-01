@@ -14,16 +14,16 @@
 */
 void convert_pointer(printer_t *printer, const spec_t *spec)
 {
-    const void *pointer = va_arg(printer->args.list, const void *);
+    static const radix_t POINTER = {16, "0123456789abcdef", "0x", false,
+        true};
+    const void *pointer = va_arg(*printer->args.list, const void *);
     integer_t number = {(uintptr_t)pointer, false, true};
-    spec_t as_hex = *spec;
 
     if (pointer == NULL) {
         field_text(&printer->out, spec, "(nil)", 5);
         return;
     }
-    as_hex.flags |= FLAG_HASH;
-    emit_integer(&printer->out, &as_hex, &number, 'x');
+    emit_integer(&printer->out, spec, &number, &POINTER);
 }
 
 static void store_count_bits(args_t *args, length_t length, intmax_t count)
@@ -31,43 +31,43 @@ static void store_count_bits(args_t *args, length_t length, intmax_t count)
     switch (length) {
     case LENGTH_W8:
     case LENGTH_WF8:
-        *va_arg(args->list, int8_t *) = (int8_t)count;
+        *va_arg(*args->list, int8_t *) = (int8_t)count;
         return;
     case LENGTH_W16:
-        *va_arg(args->list, int16_t *) = (int16_t)count;
+        *va_arg(*args->list, int16_t *) = (int16_t)count;
         return;
     case LENGTH_W32:
-        *va_arg(args->list, int32_t *) = (int32_t)count;
+        *va_arg(*args->list, int32_t *) = (int32_t)count;
         return;
     case LENGTH_WF16:
-        *va_arg(args->list, int_fast16_t *) = (int_fast16_t)count;
+        *va_arg(*args->list, int_fast16_t *) = (int_fast16_t)count;
         return;
     case LENGTH_WF32:
-        *va_arg(args->list, int_fast32_t *) = (int_fast32_t)count;
+        *va_arg(*args->list, int_fast32_t *) = (int_fast32_t)count;
         return;
     default:
-        *va_arg(args->list, int64_t *) = (int64_t)count;
+        *va_arg(*args->list, int64_t *) = (int64_t)count;
     }
 }
 
 static void store_count(args_t *args, length_t length, intmax_t count)
 {
     if (length == LENGTH_NONE)
-        *va_arg(args->list, int *) = (int)count;
+        *va_arg(*args->list, int *) = (int)count;
     if (length == LENGTH_HH)
-        *va_arg(args->list, signed char *) = (signed char)count;
+        *va_arg(*args->list, signed char *) = (signed char)count;
     if (length == LENGTH_H)
-        *va_arg(args->list, short *) = (short)count;
+        *va_arg(*args->list, short *) = (short)count;
     if (length == LENGTH_L)
-        *va_arg(args->list, long *) = (long)count;
+        *va_arg(*args->list, long *) = (long)count;
     if (length == LENGTH_LL)
-        *va_arg(args->list, long long *) = (long long)count;
+        *va_arg(*args->list, long long *) = (long long)count;
     if (length == LENGTH_J)
-        *va_arg(args->list, intmax_t *) = count;
+        *va_arg(*args->list, intmax_t *) = count;
     if (length == LENGTH_Z)
-        *va_arg(args->list, size_t *) = (size_t)count;
+        *va_arg(*args->list, size_t *) = (size_t)count;
     if (length == LENGTH_T)
-        *va_arg(args->list, ptrdiff_t *) = (ptrdiff_t)count;
+        *va_arg(*args->list, ptrdiff_t *) = (ptrdiff_t)count;
     if (length >= LENGTH_W8)
         store_count_bits(args, length, count);
 }

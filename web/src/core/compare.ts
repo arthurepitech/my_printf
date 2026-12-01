@@ -4,7 +4,6 @@ export interface Verdict {
   identical: boolean;
   sameBytes: boolean;
   sameReturn: boolean;
-  sameErrno: boolean;
   sameCounts: boolean;
 }
 
@@ -14,13 +13,15 @@ function sameArrays<T>(a: ArrayLike<T>, b: ArrayLike<T>): boolean {
   return true;
 }
 
-/** Bytes, return value, errno and %n values must all match. */
+/**
+ * Bytes, return value and %n values must all match. errno is not compared:
+ * the subject forbids the C library, errno included, so my_printf never sets it.
+ */
 export function compareResults(mine: RunResult, reference: RunResult): Verdict {
   const sameBytes = sameArrays(mine.output, reference.output);
   const sameReturn = mine.returned === reference.returned;
-  const sameErrno = mine.errno === reference.errno;
   const sameCounts = sameArrays(mine.counts, reference.counts);
-  return { identical: sameBytes && sameReturn && sameErrno && sameCounts, sameBytes, sameReturn, sameErrno, sameCounts };
+  return { identical: sameBytes && sameReturn && sameCounts, sameBytes, sameReturn, sameCounts };
 }
 
 /** The differing middle of two byte strings, after their common start and end. */

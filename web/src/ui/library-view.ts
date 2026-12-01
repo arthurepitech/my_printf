@@ -27,11 +27,11 @@ function argumentChips(item: LibraryCase): HTMLElement | null {
 function mineNode(item: LibraryCase, outcome: Outcome): HTMLElement {
   if (outcome.kind !== "unverified") {
     const detail = outcome.source === "live" ? "WebAssembly, this tab" : `recorded on x86-64 for this commit (${shortCommit(outcome.commit)})`;
-    return resultNode({ title: "my_printf", detail, result: outcome.mine, other: item.reference });
+    return resultNode({ title: "my_printf", detail, result: outcome.mine, other: item.reference, mine: true });
   }
   const { recording } = outcome;
   if (recording.kind === "stale")
-    return resultNode({ title: "my_printf", detail: `recorded on x86-64 for commit ${shortCommit(recording.commit)}, not this build`, result: recording.result, other: null });
+    return resultNode({ title: "my_printf", detail: `recorded on x86-64 for commit ${shortCommit(recording.commit)}, not this build`, result: recording.result, other: null, mine: true });
   return h(
     "div",
     { class: "result result--missing" },

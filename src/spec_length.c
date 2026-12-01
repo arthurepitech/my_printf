@@ -5,7 +5,6 @@
 ** Length modifiers, including the C23 wN and wfN bit widths
 */
 
-#include <errno.h>
 #include <stdint.h>
 #include "spec.h"
 
@@ -37,7 +36,7 @@ static bool starts_with(const char *cursor, const char *prefix)
     return true;
 }
 
-/* "w" then optional "f" then 8, 16, 32 or 64; anything else is EINVAL. */
+/* "w" then optional "f" then 8, 16, 32 or 64; anything else is invalid. */
 static const char *parse_bit_width(const char *cursor, spec_t *spec)
 {
     bool fast = cursor[1] == 'f';
@@ -50,7 +49,7 @@ static const char *parse_bit_width(const char *cursor, spec_t *spec)
         cursor++;
     }
     if (bits != 8 && bits != 16 && bits != 32 && bits != 64) {
-        spec->error = EINVAL;
+        spec->error = FAILURE_INVALID;
         return cursor;
     }
     spec->length = (fast ? LENGTH_WF8 : LENGTH_W8) + (bits == 16)

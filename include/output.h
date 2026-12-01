@@ -10,6 +10,7 @@
 
     #include <stdbool.h>
     #include <stddef.h>
+    #include "failure.h"
 
     #define OUTPUT_BUFFER_SIZE 4096
 
@@ -37,7 +38,7 @@ typedef struct output_s {
     size_t pending;
     size_t flushed;
     size_t total;
-    int error;
+    failure_t error;
 } output_t;
 
 void output_to_fd(output_t *out, int fd, size_t block);
@@ -46,7 +47,7 @@ void output_bytes(output_t *out, const char *bytes, size_t count);
 void output_repeat(output_t *out, char c, size_t count);
 void output_flush(output_t *out, size_t count);
 
-void output_fail(output_t *out, int error);
+void output_fail(output_t *out, failure_t error);
 int output_finish(output_t *out);
 
 #endif /* !OUTPUT_H_ */

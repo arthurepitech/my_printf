@@ -117,8 +117,7 @@ static void emit_decimal(output_t *out, const spec_t *spec,
     bigdec_t number;
     layout_t layout;
     char sign[1];
-    field_t field = {sign, 0, 0, false};
-    spec_t shown = *spec;
+    field_t field = {sign, 0, 0, false, false};
 
     bigdec_init(&number, value);
     plan(&number, spec, &layout);
@@ -126,11 +125,10 @@ static void emit_decimal(output_t *out, const spec_t *spec,
     field.prefix_length = sign_prefix(spec, value->negative, sign);
     field.length = field.prefix_length + layout_length(&layout);
     field.zero_fill = (spec->flags & FLAG_ZERO) && !(spec->flags & FLAG_MINUS);
-    if ((layout.hide_digits && field.zero_fill) || zeros_after)
-        shown.width = 0;
-    field_open(out, &shown, &field);
+    field.unpadded = (layout.hide_digits && field.zero_fill) || zeros_after;
+    field_open(out, spec, &field);
     float_emit_digits(out, spec, &number, &layout);
-    field_close(out, &shown, field.length);
+    field_close(out, spec, &field);
     if (zeros_after && !layout.hide_digits && spec->width > field.length)
         output_repeat(out, '0', spec->width - field.length);
 }

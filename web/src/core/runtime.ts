@@ -133,7 +133,7 @@ function storedLength(heap: Uint8Array, buffer: number, size: number, returned: 
 }
 
 /**
- * One call of my_vsnprintf or of the C library's vsnprintf, with the
+ * One call of my_printf's engine (into memory) or of the C library's vsnprintf, with the
  * arguments written in linear memory the way a variadic call would.
  */
 export function runFormat(

@@ -38,17 +38,19 @@ export interface ResultOptions {
   detail: string;
   result: RunResult;
   other: RunResult | null;
+  /** my_printf's column: it never sets errno, so errno is not compared. */
+  mine?: boolean;
 }
 
 /** One column: title, the bytes, and the return value, errno and %n values. */
-export function resultNode({ title, detail, result, other }: ResultOptions): HTMLElement {
+export function resultNode({ title, detail, result, other, mine = false }: ResultOptions): HTMLElement {
   const difference = other === null ? null : differingRange(result.output, other.output);
   const range: [number, number] | null = difference === null ? null : [difference.start, difference.endA];
   const facts = h(
     "dl",
     { class: "result__facts" },
     fact("returned", String(result.returned), other !== null && other.returned !== result.returned),
-    fact("errno", result.errno ?? "unchanged", other !== null && other.errno !== result.errno),
+    mine ? fact("errno", "not compared: the subject forbids the C library, errno included", false) : fact("errno", result.errno ?? "unchanged", false),
   );
   if (result.counts.length > 0)
     facts.append(fact("%n stored", result.counts.join(", "), other !== null && other.counts.join() !== result.counts.join()));

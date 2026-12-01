@@ -5,7 +5,6 @@
 ** Unit tests of the specification parser
 */
 
-#include <errno.h>
 #include <limits.h>
 #include "helpers.h"
 #include "spec.h"
@@ -17,11 +16,12 @@ static void parse(const char *text, spec_t *spec)
 
 static void parse_with_args(spec_t *spec, const char *text, ...)
 {
-    args_t args;
+    va_list list;
+    args_t args = {&list};
 
-    va_start(args.list, text);
+    va_start(list, text);
     spec_parse(text, &args, false, spec);
-    va_end(args.list);
+    va_end(list);
 }
 
 Test(spec, reads_every_part)
@@ -90,11 +90,11 @@ Test(spec, width_past_int_max_overflows)
     spec_t spec;
 
     parse("2147483648d", &spec);
-    cr_assert_eq(spec.error, EOVERFLOW);
+    cr_assert_eq(spec.error, FAILURE_OVERFLOW);
     parse(".99999999999d", &spec);
-    cr_assert_eq(spec.error, EOVERFLOW);
+    cr_assert_eq(spec.error, FAILURE_OVERFLOW);
     spec_parse("2147483648d", NULL, true, &spec);
-    cr_assert_eq(spec.error, 0);
+    cr_assert_eq(spec.error, FAILURE_NONE);
     cr_assert_eq(spec.width, 0);
 }
 
@@ -122,9 +122,9 @@ Test(spec, reads_c23_bit_widths)
     parse("w08d", &spec);
     cr_assert_eq(spec.length, LENGTH_W8);
     parse("w3d", &spec);
-    cr_assert_eq(spec.error, EINVAL);
+    cr_assert_eq(spec.error, FAILURE_INVALID);
     parse("wd", &spec);
-    cr_assert_eq(spec.error, EINVAL);
+    cr_assert_eq(spec.error, FAILURE_INVALID);
 }
 
 Test(spec, unfinished_has_no_conversion)

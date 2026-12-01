@@ -35,11 +35,11 @@ describe("escapes", () => {
 describe("compareResults", () => {
   const result = (text: string, returned = text.length): RunResult => ({ returned, errno: null, output: latin1(text), counts: [] });
 
-  it("needs bytes, return value, errno and counts to match", () => {
+  it("needs bytes, return value and counts to match, not errno", () => {
     expect(compareResults(result("abc"), result("abc")).identical).toBe(true);
     expect(compareResults(result("abc"), result("abd")).sameBytes).toBe(false);
     expect(compareResults(result("abc", 3), result("abc", 4)).sameReturn).toBe(false);
-    expect(compareResults({ ...result("a"), errno: "EINVAL" }, result("a")).sameErrno).toBe(false);
+    expect(compareResults({ ...result("a"), errno: "EINVAL" }, result("a")).identical).toBe(true);
     expect(compareResults({ ...result("a"), counts: [1n] }, result("a")).sameCounts).toBe(false);
   });
 

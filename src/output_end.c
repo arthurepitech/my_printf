@@ -5,7 +5,6 @@
 ** End of a call: failure, final flush, return value
 */
 
-#include <errno.h>
 #include <limits.h>
 #include "output.h"
 
@@ -14,7 +13,7 @@
 ** block; complete blocks are already on the descriptor. A string keeps
 ** everything written so far.
 */
-void output_fail(output_t *out, int error)
+void output_fail(output_t *out, failure_t error)
 {
     size_t keep = 0;
 
@@ -40,19 +39,16 @@ static void terminate_string(output_t *out)
     out->string[end] = '\0';
 }
 
-/* Past INT_MAX bytes everything is still written, and the call fails. */
+/*
+** Past INT_MAX bytes everything is still written, and the call fails.
+** errno is left alone: the subject forbids the C library, errno included.
+*/
 int output_finish(output_t *out)
 {
-    if (!out->to_string && out->error == 0 && out->pending > 0)
+    if (!out->to_string && out->error == FAILURE_NONE && out->pending > 0)
         output_flush(out, out->pending);
     terminate_string(out);
-    if (out->error != 0) {
-        errno = out->error;
+    if (out->error != FAILURE_NONE || out->total > INT_MAX)
         return -1;
-    }
-    if (out->total > INT_MAX) {
-        errno = EOVERFLOW;
-        return -1;
-    }
     return (int)out->total;
 }

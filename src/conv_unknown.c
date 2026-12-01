@@ -32,8 +32,8 @@ static size_t append_number(char *text, size_t length, size_t number)
 */
 static size_t append_flags(const spec_t *spec, char *text, size_t length)
 {
-    const char order[] = "#'+ -0I";
-    const unsigned int bits[] = {FLAG_HASH, FLAG_GROUP, FLAG_PLUS,
+    static const char order[] = "#'+ -0I";
+    static const unsigned int bits[] = {FLAG_HASH, FLAG_GROUP, FLAG_PLUS,
         FLAG_SPACE, FLAG_MINUS, FLAG_ZERO, FLAG_I18N};
     unsigned int flags = spec->flags;
 
@@ -67,9 +67,11 @@ static size_t shown_width(size_t width)
 */
 void convert_unknown(printer_t *printer, const spec_t *spec)
 {
-    char text[64] = "%";
-    size_t length = append_flags(spec, text, 1);
+    char text[64];
+    size_t length = 0;
 
+    text[0] = '%';
+    length = append_flags(spec, text, 1);
     if (spec->width != 0)
         length = append_number(text, length, shown_width(spec->width));
     if (spec->precision != PRECISION_NONE) {
