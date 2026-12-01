@@ -96,6 +96,8 @@ jobs:
         run: make wasm
       - name: Install
         run: npm ci
+      - name: THIRD-PARTY.md matches the lockfile
+        run: npm run third-party
       - name: Typecheck
         run: npm run typecheck
       - name: Unit and WebAssembly tests

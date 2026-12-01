@@ -1,0 +1,40 @@
+{
+  "webassembly": [
+    {
+      "name": "Emscripten",
+      "version": "7.0.1",
+      "license": "MIT OR NCSA",
+      "url": "https://github.com/emscripten-core/emscripten",
+      "role": "The compiler of the WebAssembly module: its JavaScript loader, and the system code compiled in (memory, stack, the write shim).",
+      "licenseFile": "emscripten.txt"
+    },
+    {
+      "name": "musl",
+      "version": "1.2.6, as shipped with Emscripten 7.0.1",
+      "license": "MIT",
+      "url": "https://musl.libc.org",
+      "role": "The C library compiled into the module: vsnprintf, the reference of free mode, with memcpy, frexp and wctomb.",
+      "licenseFile": "musl.txt"
+    },
+    {
+      "name": "dlmalloc",
+      "version": "2.8.6, as shipped with Emscripten 7.0.1",
+      "license": "CC0-1.0",
+      "url": "https://gee.cs.oswego.edu/dl/html/malloc.html",
+      "role": "malloc and free of the module, which hold the format and the arguments of each call.",
+      "licenseFile": "dlmalloc.txt"
+    }
+  ],
+  "npm": {
+    "@fontsource-variable/inter": "The Inter typeface (github.com/rsms/inter), variable weights, for the text.",
+    "@fontsource/jetbrains-mono": "The JetBrains Mono typeface (github.com/JetBrains/JetBrainsMono), weights 400 and 600, for code and outputs."
+  },
+  "bundler": {
+    "vite": "The module preload polyfill, and an empty stand-in for the Node built-ins the WebAssembly loader names, in the page's scripts.",
+    "rolldown": "The small runtime that links the page's script chunks."
+  },
+  "notShipped": [
+    "glibc 2.41: the page holds what its printf printed for each hard case (bytes, return values, errno), recorded by the CI as data. No glibc code is shipped.",
+    "my_printf's x86-64 recording and the subject check are data written by this project's CI."
+  ]
+}

@@ -128,6 +128,12 @@ subject forbids it.
 
 Details: [tests/README.md](tests/README.md).
 
+## Third-party software
+
+The page ships Emscripten's runtime with part of musl and dlmalloc in the WebAssembly module,
+two typefaces and the bundler's helpers: [THIRD-PARTY.md](THIRD-PARTY.md), and the page's
+footer, list them with their licences. The npm part is generated from the lockfile.
+
 ## Deployment
 
 Each push to `main` that passes every check publishes the playground as a signed image holding

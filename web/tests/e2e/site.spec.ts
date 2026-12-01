@@ -285,6 +285,35 @@ test.describe("the subject's rules", () => {
   });
 });
 
+test.describe("third-party software", () => {
+  test("is linked from the footer and lists what the page ships, with the licence texts", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("contentinfo").getByRole("link", { name: "Third-party software" }).click();
+    await expect(page.getByRole("heading", { name: "Third-party software", level: 1 })).toBeVisible();
+    const names = page.locator(".tp__item h3");
+    await expect(names).toHaveText(["Emscripten", "musl", "dlmalloc", "@fontsource-variable/inter", "@fontsource/jetbrains-mono", "vite", "rolldown"]);
+    const item = (name: string) => page.locator(".tp__item").filter({ has: page.getByRole("heading", { name, exact: true }) });
+    const musl = item("musl");
+    await musl.getByText("Licence text of musl").click();
+    await expect(musl.locator("pre")).toContainText("Rich Felker");
+    const inter = item("@fontsource-variable/inter");
+    await inter.getByText("Licence text of @fontsource-variable/inter").click();
+    await expect(inter.locator("pre")).toContainText("SIL Open Font License, Version 1.1");
+    await expect(page.getByRole("region", { name: "Not shipped" })).toContainText("No glibc code is shipped");
+    for (const link of await page.locator(".tp__link").all()) {
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    }
+  });
+
+  test("fits a 360 px wide screen, licence texts open", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.goto("/third-party.html");
+    for (const summary of await page.locator(".tp__license summary").all()) await summary.click();
+    expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+  });
+});
+
 /** The policy nginx sends in production: no inline code, nothing from elsewhere. */
 const CSP =
   "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
@@ -304,5 +333,7 @@ test("works under the production Content Security Policy", async ({ page }) => {
   await expect(page.getByRole("status")).toContainText(`${runHere} run live in this tab`);
   await typeFormat(page, "[%5.2f|%p]");
   await expect(page.locator(".pg__verdict")).toBeVisible();
+  await page.goto("/third-party.html");
+  await expect(page.locator(".tp__item").first()).toBeVisible();
   expect(problems).toEqual([]);
 });

@@ -16,6 +16,7 @@ npm run dev  # local server with hot reload
 | `src/ui/` | Case library, free mode, format breakdown; DOM built with `textContent` only |
 | `src/styles/` | One mobile first stylesheet: tokens (colours, type scale, spacing), breakpoints at 600, 900 and 1100 px |
 | `tests/` | `unit/`, `integration/` (the WebAssembly build against glibc's results), `e2e/` (Playwright, desktop and mobile, no horizontal scroll at 360 px) |
+| `third-party/`, `scripts/third-party.ts` | What the page ships that the project did not write: the WebAssembly side declared with its licence texts, the npm side read from `package-lock.json`. Writes `src/generated/third-party.json` for the "Third-party software" page and `../THIRD-PARTY.md`; the build fails when the bundle holds a package the list leaves out |
 
 The case library reads `tests/golden/cases.json` and `tests/golden/glibc.json`, which the
 continuous integration records with glibc 2.41 on x86-64. Cases whose arguments do not exist
