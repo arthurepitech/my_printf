@@ -7,6 +7,7 @@
 */
 
 #include "golden.h"
+#include "json.h"
 #include <float.h>
 #include <gnu/libc-version.h>
 #include <limits.h>
@@ -19,31 +20,6 @@
 #define PRINTF printf
 #define DPRINTF dprintf
 #include "cases.rec.c"
-
-/* Each byte as one character (Latin-1), so that any output fits in JSON. */
-static void print_bytes(const unsigned char *bytes, size_t length)
-{
-    putchar('"');
-    for (size_t i = 0; i < length; i++) {
-        if (bytes[i] == '"' || bytes[i] == '\\')
-            printf("\\%c", bytes[i]);
-        else if (bytes[i] < 0x20 || bytes[i] >= 0x7f)
-            printf("\\u%04x", bytes[i]);
-        else
-            putchar(bytes[i]);
-    }
-    putchar('"');
-}
-
-static void print_errno(int error)
-{
-    const char *name = errno_name(error);
-
-    if (name == NULL)
-        printf("null");
-    else
-        printf("\"%s\"", name);
-}
 
 static bool is_one_of(const char *type, const char *const *names)
 {
@@ -96,26 +72,6 @@ static void print_arg(const golden_arg_t *arg)
     printf("}");
 }
 
-static void print_api(const capture_t *capture)
-{
-    printf("{\"returned\": %d, \"errno\": ", capture->result.returned);
-    print_errno(capture->result.error);
-    printf(", \"length\": %llu, \"hash\": \"%016llx\"}",
-        capture->result.length, capture->result.hash);
-}
-
-static void print_snprintf(const capture_t *capture)
-{
-    printf("{\"returned\": %d, \"errno\": ", capture->result.returned);
-    print_errno(capture->result.error);
-    printf(", \"output\": ");
-    print_bytes(capture->buffer, capture->stored);
-    printf(", \"counts\": [");
-    for (size_t k = 0; k < capture->count_count; k++)
-        printf("%s%lld", k > 0 ? ", " : "", capture->counts[k]);
-    printf("]}");
-}
-
 static void print_case(const golden_case_t *test, bool last)
 {
     capture_t capture;
@@ -127,13 +83,13 @@ static void print_case(const golden_case_t *test, bool last)
     }
     printf("],\n      \"snprintf\": ");
     capture_run(test, API_SNPRINTF, &capture);
-    print_snprintf(&capture);
+    json_snprintf(&capture);
     printf(",\n      \"printf\": ");
     capture_run(test, API_PRINTF, &capture);
-    print_api(&capture);
+    json_descriptor(&capture);
     printf(",\n      \"dprintf\": ");
     capture_run(test, API_DPRINTF, &capture);
-    print_api(&capture);
+    json_descriptor(&capture);
     printf("\n    }%s\n", last ? "" : ",");
 }
 

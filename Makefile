@@ -65,10 +65,10 @@ $(GOLDEN): $(SRC) $(GENERATED) tests/golden/golden.c tests/golden/capture.c
 		$(SRC) tests/golden/golden.c tests/golden/capture.c
 
 $(RECORDER): $(CASES) tests/golden/generate.py tests/golden/record.c \
-	tests/golden/capture.c
+	tests/golden/capture.c tests/golden/json.c
 	$(PYTHON) -I tests/golden/generate.py $(CASES) - tests/golden/cases.rec.c
 	$(CC) $(TEST_FLAGS) -Itests/golden -o $@ tests/golden/record.c \
-		tests/golden/capture.c
+		tests/golden/capture.c tests/golden/json.c
 
 $(MATRIX): $(SRC) tests/compare/compare.c tests/compare/matrix.c
 	$(CC) $(TEST_FLAGS) -O1 $(EXTRA) $(CPPFLAGS) -Itests/compare -o $@ \
