@@ -20,6 +20,7 @@
           <span class="brand__name">my_printf</span>
         </a>
         <nav class="topbar__nav" aria-label="Sections">
+          <a href="#rules">Rules</a>
           <a href="#anatomy">How it reads</a>
           <a href="#library">Hard cases</a>
           <a href="#playground">Your format</a>
@@ -27,6 +28,7 @@
           <a href="#quality">Tests</a>
         </nav>
         <ul class="topbar__links" aria-label="Elsewhere">
+          <li><a class="subject-link" href="https://github.com/Studio-17/Epitech-Subjects/blob/main/Semester-1/B-CPE-101/My_Printf/my_printf/my_printf.pdf" target="_blank" rel="noopener noreferrer" aria-label="The Epitech subject: PDF in Studio-17/Epitech-Subjects on GitHub"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg><span class="subject-link__label">Subject</span></a></li>
           <li><a class="icon-link" href="https://github.com/arthurepitech/my_printf" target="_blank" rel="noopener noreferrer" aria-label="Source code on GitHub (opens in a new tab)" title="Source code on GitHub"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg></a></li>
           <li><a class="icon-link" href="https://www.linkedin.com/in/arthur-dossantos-tech/" target="_blank" rel="noopener noreferrer" aria-label="Arthur Dos Santos on LinkedIn (opens in a new tab)" title="Arthur Dos Santos on LinkedIn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" /></svg></a></li>
         </ul>
@@ -40,10 +42,11 @@
             <p class="eyebrow">printf, rebuilt and checked against glibc</p>
             <h1 id="hero-title">my<span>_</span>printf</h1>
             <p class="lede">
-              The C printf family, written again from scratch: every flag, width, precision and
-              length modifier, integers in four bases, characters, strings, pointers and exact
-              floating point. Here it runs in your browser, next to what glibc prints for the same
-              call.
+              The C printf family, written again from scratch with nothing from the C library but
+              write(2), malloc, free and the stdarg macros, as the school's subject asks: every
+              flag, width, precision and length modifier, integers, characters, strings, pointers
+              and exact floating point. Here it runs in your browser, next to what glibc prints for
+              the same call.
             </p>
             <div class="hero__actions">
               <a class="button button--primary" href="#library">See the hard cases</a>
@@ -87,9 +90,88 @@
           <li><strong data-metric="size">30 KB</strong><span>of WebAssembly, glibc's results included in the page</span></li>
         </ul>
 
-        <section class="section" id="anatomy" aria-labelledby="anatomy-title">
+        <section class="section" id="rules" aria-labelledby="rules-title">
           <header class="section-head">
             <p class="section-head__index">01</p>
+            <h2 id="rules-title">The subject's rules</h2>
+            <p>
+              The school's subject says what the library must do, and which functions it may call.
+              Here are its rules, and the proof, taken from the compiled libraries on every push.
+            </p>
+          </header>
+          <div class="rules">
+            <article class="rules__card">
+              <h3>What the subject imposes</h3>
+              <dl class="rules__list">
+                <div>
+                  <dt>Library</dt>
+                  <dd class="rules__tags"><span class="tag">libmy.a</span><span class="tag">my_printf</span></dd>
+                </div>
+                <div>
+                  <dt>Language</dt>
+                  <dd class="rules__tags"><span class="tag">C</span></dd>
+                </div>
+                <div>
+                  <dt>Makefile</dt>
+                  <dd class="rules__tags"><span class="tag">libmy.a</span><span class="tag">all</span><span class="tag">clean</span><span class="tag">fclean</span><span class="tag">re</span><span class="tag">unit_tests</span><span class="tag">tests_run</span></dd>
+                </div>
+                <div>
+                  <dt>Sources</dt>
+                  <dd>Every C file listed one by one in the Makefile, no <code>*.c</code>.</dd>
+                </div>
+                <div>
+                  <dt>Behaviour</dt>
+                  <dd>my_printf is prototyped like printf and follows C99, with all its flags. The C library's buffering is not required.</dd>
+                </div>
+                <div>
+                  <dt>Bonuses</dt>
+                  <dd>
+                    <code>%b</code> and <code>%S</code>, and other members of the family, kept in a
+                    <code>bonus/</code> directory with their own Makefile. This delivery has
+                    <code>%b</code> <code>%B</code> <code>%S</code> <code>%C</code>, my_dprintf and my_snprintf there.
+                  </dd>
+                </div>
+              </dl>
+            </article>
+            <article class="rules__card">
+              <h3>Authorized functions</h3>
+              <blockquote class="rules__quote">
+                <p>The whole libC is forbidden, except va_start, va_end, va_arg, malloc, free and write.</p>
+              </blockquote>
+              <p>
+                So no <code>va_copy</code>, no <code>memset</code> or <code>memcpy</code>, even the
+                calls a compiler emits for a struct copy or a loop of zeros, and no
+                <code>errno</code>, which belongs to the C library too. Anything else in a compiled
+                library fails the build:
+              </p>
+              <div id="subject-allowed"></div>
+            </article>
+            <article class="rules__card rules__card--wide">
+              <h3>Checked on every push</h3>
+              <p class="rules__intro">
+                CI builds <code>libmy.a</code> and the bonus library for x86-64 Linux with their
+                Makefiles, tries each rule, then lists the functions the libraries import from the
+                C library.
+              </p>
+              <div id="subject-check"><p class="check__pending">Reading the recording of the check…</p></div>
+            </article>
+            <article class="rules__card rules__card--wide">
+              <h3>Where it differs from glibc, on purpose</h3>
+              <ul class="rules__differences">
+                <li>No errno: on an error, glibc returns -1 and sets errno (EINVAL, EOVERFLOW, EILSEQ); my_printf returns -1 and leaves errno alone. The comparisons below check the bytes, the return value and the <code>%n</code> values, and say "not compared" for errno.</li>
+                <li><code>%S</code> and <code>%C</code> follow glibc's meaning, a wide string and a wide character like <code>%ls</code> and <code>%lc</code>, not the subject's <code>%S</code>, which prints the non printable characters in octal: that way they can be compared with glibc. <code>%b</code> and <code>%B</code> print in binary, like glibc 2.35 and C23.</li>
+                <li>This page runs the bonus build: the same core files, with <code>bonus/src/extension.c</code> for <code>%b</code> and <code>%S</code>, compiled by Emscripten. It writes into memory through the my_snprintf path instead of calling write(2). The check above is on the native Linux libraries.</li>
+              </ul>
+              <div class="rules__source">
+                <a class="button" href="https://github.com/Studio-17/Epitech-Subjects/blob/main/Semester-1/B-CPE-101/My_Printf/my_printf/my_printf.pdf" target="_blank" rel="noopener noreferrer">Read the subject</a>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" id="anatomy" aria-labelledby="anatomy-title">
+          <header class="section-head">
+            <p class="section-head__index">02</p>
             <h2 id="anatomy-title">How printf reads a format</h2>
             <p>
               Text is copied as it is. Each <code>%</code> starts a conversion specification: up to
@@ -111,12 +193,12 @@
           <div class="families">
             <article class="family">
               <h3>Integers</h3>
-              <ul class="tags"><li class="tag">%d</li><li class="tag">%i</li><li class="tag">%u</li><li class="tag">%o</li><li class="tag">%x</li><li class="tag">%X</li><li class="tag">%b</li><li class="tag">%B</li></ul>
-              <p>Decimal, octal, hexadecimal and binary. INT_MIN and ULLONG_MAX included.</p>
+              <ul class="tags"><li class="tag">%d</li><li class="tag">%i</li><li class="tag">%u</li><li class="tag">%o</li><li class="tag">%x</li><li class="tag">%X</li><li class="tag tag--bonus">%b bonus</li><li class="tag tag--bonus">%B bonus</li></ul>
+              <p>Decimal, octal and hexadecimal, and binary in the bonus. INT_MIN and ULLONG_MAX included.</p>
             </article>
             <article class="family">
               <h3>Text</h3>
-              <ul class="tags"><li class="tag">%c</li><li class="tag">%s</li><li class="tag">%lc</li><li class="tag">%ls</li><li class="tag">%%</li></ul>
+              <ul class="tags"><li class="tag">%c</li><li class="tag">%s</li><li class="tag">%lc</li><li class="tag">%ls</li><li class="tag">%%</li><li class="tag tag--bonus">%S bonus</li><li class="tag tag--bonus">%C bonus</li></ul>
               <p>Bytes and wide characters, converted as the C locale says.</p>
             </article>
             <article class="family">
@@ -134,11 +216,12 @@
 
         <section class="section" id="library" aria-labelledby="library-title">
           <header class="section-head">
-            <p class="section-head__index">02</p>
+            <p class="section-head__index">03</p>
             <h2 id="library-title">Hard cases, next to glibc</h2>
             <p>
               Each case runs my_printf here, compiled to WebAssembly, and shows what glibc 2.41
-              printed for the same call on Linux, recorded by the continuous integration.
+              printed for the same call on Linux, recorded by the continuous integration. Cases
+              tagged bonus use <code>%b</code> or <code>%S</code>, from the bonus build.
               Invisible bytes are shown: <span class="glyph">·</span> space, <span class="glyph">→</span> tab, <span class="glyph">↵</span> newline, <span class="glyph">␀</span> zero byte.
             </p>
           </header>
@@ -149,7 +232,7 @@
 
         <section class="section" id="playground" aria-labelledby="playground-title">
           <header class="section-head">
-            <p class="section-head__index">03</p>
+            <p class="section-head__index">04</p>
             <h2 id="playground-title">Try your own format</h2>
             <p>
               Type a format string: the page finds the arguments it needs and explains each
@@ -164,7 +247,7 @@
 
         <section class="section" id="architecture" aria-labelledby="arch-title">
           <header class="section-head">
-            <p class="section-head__index">04</p>
+            <p class="section-head__index">05</p>
             <h2 id="arch-title">Architecture</h2>
             <p>
               One parser, one formatter per family of conversions, and a single output path that
@@ -189,20 +272,21 @@
             </li>
             <li class="arch__col">
               <h3 class="arch__label">Builds</h3>
-              <div class="arch__box"><strong>gcc → libmy.a</strong><span>my_printf, my_dprintf, my_snprintf and their va_list forms.</span></div>
-              <div class="arch__box"><strong>Emscripten → .wasm</strong><span>The same sources, called with arguments laid out as a real variadic call.</span></div>
+              <div class="arch__box"><strong>gcc → libmy.a</strong><span>my_printf, the C99 core the subject asks for. It imports write(2) and nothing else.</span></div>
+              <div class="arch__box"><strong>gcc → bonus/libmy.a</strong><span>The same core with %b, %B, %S and %C, plus my_dprintf and my_snprintf.</span></div>
+              <div class="arch__box"><strong>Emscripten → .wasm</strong><span>The bonus sources, called with arguments laid out as a real variadic call.</span></div>
             </li>
           </ol>
         </section>
 
         <section class="section" id="quality" aria-labelledby="quality-title">
           <header class="section-head">
-            <p class="section-head__index">05</p>
+            <p class="section-head__index">06</p>
             <h2 id="quality-title">Tested against the real thing</h2>
             <p>Every suite compares with glibc itself, on a pinned Debian image, and runs on each push.</p>
           </header>
           <ul class="quality">
-            <li class="quality__item"><strong data-metric="case-count">261</strong><h3>Golden cases</h3><p>Through my_printf, my_dprintf and my_snprintf: bytes, return value, errno and %n, against glibc 2.41.</p></li>
+            <li class="quality__item"><strong data-metric="case-count">261</strong><h3>Golden cases</h3><p>Through my_printf, my_dprintf and my_snprintf: bytes, return value and %n, against glibc 2.41. errno is not compared, since the subject forbids it.</p></li>
             <li class="quality__item"><strong>884,736</strong><h3>Combinations</h3><p>Every flag set, with literal and * widths and precisions, on every conversion, length and extreme value.</p></li>
             <li class="quality__item"><strong>250,000</strong><h3>Random formats</h3><p>Generated from a seed on each run and compared with glibc, 50,000 of them under AddressSanitizer and UBSan.</p></li>
             <li class="quality__item"><strong>74</strong><h3>Unit tests</h3><p>Criterion: parser, output path, exact decimals, and one test for each bug of the first version.</p></li>
@@ -211,7 +295,7 @@
 
         <section class="section" id="notes" aria-labelledby="notes-title">
           <header class="section-head">
-            <p class="section-head__index">06</p>
+            <p class="section-head__index">07</p>
             <h2 id="notes-title">Design notes</h2>
             <p>Three choices that shape the project.</p>
           </header>
@@ -235,8 +319,9 @@
             <article>
               <h3>One way out</h3>
               <p>
-                Every byte goes through one function that buffers, counts and checks write(2). No
-                allocation, no global state: a call cannot leak, and an error is never silent.
+                Every byte goes through one function that buffers, counts and checks write(2), the
+                one function of the C library the core calls. No allocation, no global state: a
+                call cannot leak, and an error is never silent.
               </p>
             </article>
           </div>

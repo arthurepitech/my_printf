@@ -13,6 +13,14 @@ const nativeFile = new URL("../../../tests/golden/native.json", import.meta.url)
 const native = existsSync(nativeFile) ? (JSON.parse(readFileSync(nativeFile, "utf8")) as { commit: string }) : null;
 if (native === null && process.env.CI) throw new Error("the CI must build the site after make native");
 
+/** The check of the subject's rules, made by make functions before the build (always in CI). */
+const functionsFile = new URL("../../../ci/functions.json", import.meta.url);
+if (!existsSync(functionsFile) && process.env.CI) throw new Error("the CI must build the site after make functions");
+
+const SUBJECT_URL = "https://github.com/Studio-17/Epitech-Subjects/blob/main/Semester-1/B-CPE-101/My_Printf/my_printf/my_printf.pdf";
+const SUBJECT_NAME = "The Epitech subject: PDF in Studio-17/Epitech-Subjects on GitHub";
+const subjectLink = (page: Page) => page.getByRole("list", { name: "Elsewhere" }).getByRole("link").first();
+
 const library = (page: Page) => page.locator("#library-app");
 const playground = (page: Page) => page.locator("#playground-app");
 
@@ -191,19 +199,66 @@ test.describe("while loading", () => {
   });
 });
 
-test("the header links to the source code and to LinkedIn, in a new tab", async ({ page }) => {
+test("the header links to the subject, the source code and LinkedIn, in a new tab", async ({ page }) => {
   await page.goto("/");
+  const subject = subjectLink(page);
   const github = page.getByRole("link", { name: /Source code on GitHub/ });
   const linkedin = page.getByRole("link", { name: /on LinkedIn/ });
+  await expect(subject).toHaveAccessibleName(SUBJECT_NAME);
+  await expect(subject).toHaveAttribute("href", SUBJECT_URL);
   await expect(github).toHaveAttribute("href", "https://github.com/arthurepitech/my_printf");
   await expect(linkedin).toHaveAttribute("href", "https://www.linkedin.com/in/arthur-dossantos-tech/");
-  for (const link of [github, linkedin]) {
+  expect((await subject.boundingBox())?.height).toBe(44);
+  for (const link of [subject, github, linkedin]) {
     await expect(link).toHaveAttribute("target", "_blank");
     await expect(link).toHaveAttribute("rel", "noopener noreferrer");
     const box = await link.boundingBox();
     expect(box?.width).toBeGreaterThanOrEqual(44);
     expect(box?.height).toBeGreaterThanOrEqual(44);
   }
+});
+
+test("keeps the Subject label below 480 px wide only for screen readers", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("/");
+  const box = await subjectLink(page).boundingBox();
+  expect(box?.width).toBe(44);
+  await expect(subjectLink(page)).toHaveAccessibleName(SUBJECT_NAME);
+});
+
+test.describe("the subject's rules", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/");
+  });
+
+  test("come first, before the playground, and link to the same subject", async ({ page }) => {
+    const sections = await page.locator("main > .section").evaluateAll((elements) => elements.map((element) => element.id));
+    expect(sections[0]).toBe("rules");
+    expect(sections.indexOf("rules")).toBeLessThan(sections.indexOf("playground"));
+    const read = page.getByRole("link", { name: "Read the subject" });
+    await expect(read).toHaveAttribute("href", SUBJECT_URL);
+    await expect(read).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  test("list the six functions the subject authorizes", async ({ page }) => {
+    const allowed = page.getByRole("list", { name: "Authorized functions" }).getByRole("listitem");
+    await expect(allowed).toHaveText(["va_start", "va_end", "va_arg", "malloc", "free", "write"]);
+  });
+
+  test("never show a green state unless the check proves this very build", async ({ page }) => {
+    const check = page.locator("#subject-check .check");
+    const state = await check.getAttribute("data-state");
+    if (process.env.CI) expect(state).toBe("verified");
+    expect(["verified", "failed", "stale", "missing"]).toContain(state);
+    if (state === "verified") {
+      await expect(check).toHaveClass(/check--ok/);
+      await expect(check).toContainText("1 function imported, all authorized by the subject");
+      await expect(page.getByRole("list", { name: "Functions imported by libmy.a" }).getByRole("listitem")).toHaveText(["write authorized by the subject"]);
+    } else {
+      await expect(check).not.toHaveClass(/check--ok/);
+      await expect(check).toContainText(/Not verified|Failed/);
+    }
+  });
 });
 
 /** The policy nginx sends in production: no inline code, nothing from elsewhere. */

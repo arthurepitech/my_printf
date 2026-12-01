@@ -279,6 +279,50 @@ code {
   color: var(--text);
 }
 
+/*
+ * Subject button: the reference block every demo site copies as it is. It matches the 44px
+ * icon links beside it and reads only the site's tokens below, each with a fallback.
+ */
+.subject-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-s, 8px);
+  color: var(--text-2, currentColor);
+  font: 600 0.875rem / 1 var(--sans, system-ui, sans-serif);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.subject-link svg {
+  flex: none;
+}
+
+.subject-link:hover,
+.subject-link:focus-visible {
+  background: var(--surface-2, transparent);
+  color: var(--accent, currentColor);
+}
+
+.subject-link:focus-visible {
+  outline: 2px solid var(--accent, currentColor);
+  outline-offset: 2px;
+}
+
+@media (max-width: 479.98px) {
+  .subject-link__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 @media (min-width: 900px) {
   .topbar__nav {
     display: flex;
@@ -554,6 +598,262 @@ h1 span {
   background: var(--surface-2);
   color: var(--text);
   font-family: var(--mono);
+}
+
+/* The subject's rules */
+
+.rules {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.rules__card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+
+.rules__card h3 {
+  font-size: var(--fs-xl);
+  letter-spacing: -0.015em;
+}
+
+.rules__card p {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.rules__card :is(dd, li, p) > code {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--surface-2);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.rules__list {
+  display: grid;
+  margin: 0;
+}
+
+.rules__list > div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.rules__list > div:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.rules__list dt {
+  color: var(--text-3);
+  font: 600 var(--fs-xs) / 1.9 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.rules__list dd {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.rules__list .rules__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rules__quote {
+  margin: 0;
+  padding: 14px 18px;
+  border-left: 3px solid var(--accent-line);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--surface-2);
+}
+
+.rules__card .rules__quote p {
+  color: var(--text);
+  font: 500 var(--fs-sm) / 1.6 var(--mono);
+}
+
+.rules__card .rules__intro {
+  font-size: var(--fs-sm);
+}
+
+.rules__differences {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--text-2);
+}
+
+.rules__source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+@media (min-width: 900px) {
+  .rules {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rules__card--wide {
+    grid-column: 1 / -1;
+  }
+}
+
+/* What CI recorded on the compiled libraries */
+
+.check {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.check__pending,
+.check .check__note,
+.check .check__meta {
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.check__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.rules__card .check__status {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.check__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 28px;
+  padding: 0 12px;
+  border: 1px solid rgba(227, 179, 65, 0.35);
+  border-radius: 999px;
+  background: rgba(227, 179, 65, 0.1);
+  color: var(--part-flags);
+  font: 600 var(--fs-xs) / 1 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.check--ok .check__badge {
+  border-color: var(--same-line);
+  background: var(--same-soft);
+  color: var(--same);
+}
+
+.check--error .check__badge {
+  border-color: rgba(255, 123, 114, 0.35);
+  background: rgba(255, 123, 114, 0.1);
+  color: var(--danger);
+}
+
+.rules__card .check__summary {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.check h4 {
+  margin-top: var(--space-3);
+  color: var(--text-3);
+  font: 600 var(--fs-xs) / 1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.check__functions,
+.check__rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  background: var(--surface-2);
+}
+
+/* A check mark, neutral until the recording proves this very version. */
+.fn::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 5px;
+  margin-top: -3px;
+  border-bottom: 2px solid var(--text-3);
+  border-left: 2px solid var(--text-3);
+  transform: rotate(-45deg);
+}
+
+.check--ok .fn--allowed::before {
+  border-color: var(--same);
+}
+
+.fn--refused {
+  border-color: rgba(255, 123, 114, 0.45);
+  background: rgba(255, 123, 114, 0.08);
+}
+
+.fn--refused::before {
+  width: 10px;
+  height: 10px;
+  margin-top: 0;
+  border: 0;
+  background:
+    linear-gradient(45deg, transparent 42%, var(--danger) 42% 58%, transparent 58%),
+    linear-gradient(-45deg, transparent 42%, var(--danger) 42% 58%, transparent 58%);
+  transform: none;
+}
+
+.fn__name {
+  color: var(--text);
+  font: 500 13px / 1 var(--mono);
+}
+
+.fn__verdict {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.check__library {
+  display: grid;
+  gap: var(--space-3);
 }
 
 /* Anatomy of a specification */

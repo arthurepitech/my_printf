@@ -4,11 +4,14 @@ import "@fontsource/jetbrains-mono/latin-600.css";
 import "./styles/main.css";
 import casesDocument from "../../tests/golden/cases.json";
 import referenceDocument from "../../tests/golden/glibc.json";
+import allowedText from "../../subject/allowed-functions.txt?raw";
 import { buildLibrary, recordingStatus, type CasesDocument, type NativeDocument, type ReferenceDocument } from "./core/library";
 import { loadPrintf } from "./core/loader";
+import { parseAllowed, subjectCheck } from "./core/subject";
 import { h } from "./ui/dom";
 import { LibraryView } from "./ui/library-view";
 import { PlaygroundView } from "./ui/playground-view";
+import { renderAllowed, renderSubjectCheck } from "./ui/subject-view";
 
 function mount(id: string, content: HTMLElement): void {
   const element = document.getElementById(id);
@@ -23,6 +26,15 @@ function mount(id: string, content: HTMLElement): void {
  */
 const nativeFiles = import.meta.glob<NativeDocument>("../../tests/golden/native.json", { eager: true, import: "default" });
 const nativeDocument = Object.values(nativeFiles)[0] ?? null;
+
+/** Written by make functions (ci/check-functions.sh), in the same CI run as the build. */
+const functionsFiles = import.meta.glob<unknown>("../../ci/functions.json", { eager: true, import: "default" });
+
+/** Needs no WebAssembly: shown even when the module cannot start. */
+function showSubject(): void {
+  document.getElementById("subject-allowed")?.replaceChildren(renderAllowed(parseAllowed(allowedText)));
+  document.getElementById("subject-check")?.replaceChildren(renderSubjectCheck(subjectCheck(Object.values(functionsFiles)[0] ?? null, __BUILD_COMMIT__)));
+}
 
 /** The figures of the page come from the case table, so they cannot go stale. */
 function showFigures(total: number): void {
@@ -54,4 +66,5 @@ function showStartError(error: unknown): void {
     );
 }
 
+showSubject();
 start().catch(showStartError);
