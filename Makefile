@@ -99,9 +99,11 @@ sanitize: fclean_tests
 	./$(GOLDEN) --skip-huge && ./$(MATRIX) && ./$(FUZZ) 7 50000
 	$(MAKE) fclean_tests
 
+# Docker raises the descriptor limit to 2^30, which Valgrind refuses.
 valgrind: fclean_tests $(GOLDEN)
-	valgrind --error-exitcode=1 --leak-check=full --errors-for-leak-kinds=all \
-		--trace-children=yes -q ./$(GOLDEN) --skip-huge
+	ulimit -n 4096 && valgrind --error-exitcode=1 --leak-check=full \
+		--errors-for-leak-kinds=all --trace-children=yes -q \
+		./$(GOLDEN) --skip-huge
 
 tests_run: unit golden matrix fuzz sanitize valgrind
 
