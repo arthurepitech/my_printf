@@ -116,7 +116,11 @@ export class PlaygroundView {
     const nullBox = canBeNull ? h("input", { type: "checkbox", class: "arg__null-box", id: `${id}-null` }) : null;
     if (nullBox !== null) {
       nullBox.checked = isNull;
-      nullBox.addEventListener("change", () => this.run());
+      input.disabled = isNull;
+      nullBox.addEventListener("change", () => {
+        input.disabled = nullBox.checked;
+        this.run();
+      });
     }
     const error = h("p", { class: "arg__error", id: `${id}-error` });
     h(

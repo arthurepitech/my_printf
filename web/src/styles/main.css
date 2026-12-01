@@ -1121,6 +1121,11 @@ h1 span {
   border-color: var(--diff);
 }
 
+.arg__input:disabled {
+  color: var(--text-3);
+  text-decoration: line-through;
+}
+
 .arg__input[readonly] {
   border-style: dashed;
   color: var(--part-precision);
