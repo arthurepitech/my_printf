@@ -4,4 +4,10 @@ libmy.a
 *.gcda
 *.gcno
 unit_tests
+golden_tests
+golden_record
+matrix_tests
+fuzz_tests
+tests/golden/cases.gen.c
+tests/golden/cases.rec.c
 .DS_Store

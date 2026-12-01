@@ -1,67 +1,62 @@
 ##
 ## EPITECH PROJECT, 2022
-## C Pool
+## my_printf
 ## File description:
-## Makefile
+## Builds libmy.a and runs the unit tests
 ##
 
-NAME	=	libmy.a
+CC			?=	cc
+CFLAGS		+=	-std=c11 -Wall -Wextra -Wpedantic -Wshadow -Wformat=2 \
+				-Wconversion -Wsign-conversion -O2
+CPPFLAGS	+=	-Iinclude
 
-SRC		+=	src/my_intlen.c 			\
-			src/my_put_nbr_base.c		\
-			src/my_put_nbr.c			\
-			src/my_putstr.c				\
-			src/my_strlen.c				\
-			src/my_strcpy.c				\
-			src/print_base.c 			\
-			src/print_nbr.c				\
-			src/print_modulo.c 			\
-			src/print_float.c			\
-			src/print_pointer.c 		\
-			src/my_compute_power_rec.c	\
-			src/my_printf.c				\
-			src/print_long_base.c 		\
-			src/print_long_nbr.c 		\
-			src/print_utils.c			\
-			src/check_format.c 			\
-			src/my_int_to_array.c 		\
-			src/my_revstr.c 			\
-			src/init_struct.c 			\
-			src/my_show_word_array.c 	\
+SRC			=	src/my_printf.c				\
+				src/my_snprintf.c			\
+				src/engine.c				\
+				src/output.c				\
+				src/output_end.c			\
+				src/spec_parse.c			\
+				src/spec_length.c			\
+				src/args.c					\
+				src/field.c					\
+				src/conv_integer.c			\
+				src/conv_pointer.c			\
+				src/conv_text.c				\
+				src/conv_wide.c				\
+				src/conv_unknown.c			\
+				src/conv_float.c			\
+				src/conv_hex_float.c		\
+				src/float_value.c			\
+				src/float_emit.c			\
+				src/bigdec.c				\
+				src/bigdec_digits.c
 
-OBJ		+=	$(SRC:.c=.o)
+OBJ			=	$(SRC:.c=.o)
+NAME		=	libmy.a
 
-all: 	$(NAME)
+UNIT_TESTS	=	unit_tests
+TEST_FLAGS	=	-std=c11 -Wall -Wextra -Wno-format -Wno-format-extra-args \
+				-Wno-format-zero-length -g
+
+all: $(NAME)
 
 $(NAME): $(OBJ)
-	@@ar rc -o $(NAME) $(OBJ)
+	ar rcs $(NAME) $(OBJ)
 
-perso_tests: re clean
-	@@cc -o perso_tests main.c $(NAME)
-	@@make clean
-	@@clear
-	@@./perso_tests
+$(UNIT_TESTS): $(SRC) $(wildcard tests/unit/*.c)
+	$(CC) $(TEST_FLAGS) $(CPPFLAGS) --coverage -o $@ $^ -lcriterion
 
-unit_tests: fclean all
-	cc tests/*.c -o unit_tests -I./include -L./ -lmy --coverage -lcriterion
+unit: $(UNIT_TESTS)
+	./$(UNIT_TESTS)
 
-tests_run: unit_tests
-	./unit_tests
+tests_run: unit
 
 clean:
-	@@$(shell find . -name "a.out" -delete)
-	@@$(shell find . -name "*.o" -delete)
-	@@$(shell find . -name "*~" -delete)
-	@@$(shell find . -name "\#*\#" -delete)
-	@@$(shell find . -name "vgcore.*" -delete)
-	@@$(shell find . -name "*.gc*" -delete)
-	@@$(shell find . -name "*.log*" -delete)
+	rm -f $(OBJ) *.gcda *.gcno
 
 fclean: clean
-	@@rm -f $(NAME)
-	@@rm -f perso_tests
-	@@rm -f unit_tests
+	rm -f $(NAME) $(UNIT_TESTS)
 
 re: fclean all
 
-.PHONY: all clean fclean re
+.PHONY: all unit tests_run clean fclean re
