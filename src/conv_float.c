@@ -47,6 +47,18 @@ static void plan_exponent(bigdec_t *number, const spec_t *spec,
 ** then carries to X = P, it prints e style with no decimals ("%#g" of
 ** 999999.5 is "1.e+06", not "1.00000e+06").
 */
+/* Without '#', %g drops the zeros that end its decimals, and the point. */
+static void strip_zeros(const bigdec_t *number, const spec_t *spec,
+    layout_t *layout)
+{
+    bool keep = (spec->flags & FLAG_HASH) != 0;
+
+    while (!keep && layout->bottom < layout->point_after
+        && bigdec_digit(number, layout->bottom) == 0)
+        layout->bottom++;
+    layout->point = layout->bottom < layout->point_after || keep;
+}
+
 static void plan_general(bigdec_t *number, const spec_t *spec,
     layout_t *layout)
 {
@@ -64,11 +76,7 @@ static void plan_general(bigdec_t *number, const spec_t *spec,
     layout->point_after = layout->has_exponent ? exponent : 0;
     if (before == precision - 1 && exponent == precision)
         layout->bottom = exponent;
-    while (!(spec->flags & FLAG_HASH) && layout->bottom < layout->point_after
-        && bigdec_digit(number, layout->bottom) == 0)
-        layout->bottom++;
-    layout->point = layout->bottom < layout->point_after
-        || (spec->flags & FLAG_HASH);
+    strip_zeros(number, spec, layout);
 }
 
 static void plan(bigdec_t *number, const spec_t *spec, layout_t *layout)
