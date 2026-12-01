@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { argumentSlots, parseFormat } from "../../src/core/format";
 import { defaultText, parseArgument } from "../../src/core/inputs";
-import { muslNotes } from "../../src/core/musl";
+import { muslNotes, referenceVerdict, usesBonus, type MuslNote } from "../../src/core/musl";
 
 const slotOf = (format: string) => {
   const slot = argumentSlots(parseFormat(format))[0];
@@ -47,7 +47,7 @@ describe("parseArgument", () => {
 });
 
 describe("muslNotes", () => {
-  const notes = (format: string, texts: string[], nulls: boolean[] = []) => {
+  const full = (format: string, texts: string[], nulls: boolean[] = []): MuslNote[] => {
     const segments = parseFormat(format);
     const slots = argumentSlots(segments);
     const values = slots.map((slot, index) => {
@@ -55,8 +55,9 @@ describe("muslNotes", () => {
       if (!parsed.ok) throw new Error(parsed.error);
       return parsed.value;
     });
-    return muslNotes(segments, slots, values).map((note) => note.text);
+    return muslNotes(segments, slots, values);
   };
+  const notes = (format: string, texts: string[], nulls: boolean[] = []) => full(format, texts, nulls).map((note) => note.text);
 
   it("says where musl prints something else than glibc", () => {
     expect(notes("%p", ["NULL"]).join()).toContain("(nil)");
@@ -68,5 +69,37 @@ describe("muslNotes", () => {
 
   it("stays quiet when both agree", () => {
     expect(notes("%d %s %.2f", ["1", "x", "2.5"])).toEqual([]);
+  });
+
+  it("tells what musl lacks from what it prints otherwise", () => {
+    expect(full("%b", ["5"]).map((note) => note.kind)).toEqual(["unsupported"]);
+    expect(full("%p", ["NULL"]).map((note) => note.kind)).toEqual(["differs"]);
+    expect(full("%f", ["nan"]).map((note) => note.kind)).toEqual(["info"]);
+  });
+});
+
+describe("referenceVerdict", () => {
+  const note = (kind: MuslNote["kind"]): MuslNote => ({ spec: "%b", kind, text: "" });
+
+  it("never calls a difference a fault where musl is no reference", () => {
+    expect(referenceVerdict(false, [note("unsupported"), note("differs")])).toBe("no-reference");
+    expect(referenceVerdict(false, [note("differs")])).toBe("expected");
+  });
+
+  it("keeps identical and plain differences as they are", () => {
+    expect(referenceVerdict(true, [note("unsupported")])).toBe("same");
+    expect(referenceVerdict(false, [note("info")])).toBe("diff");
+    expect(referenceVerdict(false, [])).toBe("diff");
+  });
+});
+
+describe("usesBonus", () => {
+  it("finds %b, %B, %S and %C, the bonuses of the subject", () => {
+    for (const format of ["%b", "%#B", "%5S", "%C"]) expect(usesBonus(parseFormat(format))).toBe(true);
+  });
+
+  it("leaves the core conversions and their wide forms alone", () => {
+    expect(usesBonus(parseFormat("%d %ls %lc %s %%"))).toBe(false);
+    expect(usesBonus(parseFormat("100%"))).toBe(false);
   });
 });

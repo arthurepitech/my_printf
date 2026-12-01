@@ -1,12 +1,12 @@
 import { compareResults } from "../core/compare";
 import { argumentSlots, parseFormat, type ArgumentSlot } from "../core/format";
 import { defaultText, parseArgument, typeLabel, type ArgumentInput } from "../core/inputs";
-import { muslNotes } from "../core/musl";
+import { muslNotes, referenceVerdict, usesBonus, type ReferenceVerdict } from "../core/musl";
 import { runFormat, type PrintfModule } from "../core/runtime";
 import type { ArgValue } from "../core/values";
 import { latin1 } from "../core/values";
 import { escapeText, unescapeText } from "../core/visible";
-import { badge } from "./badge";
+import { badge, type BadgeKind } from "./badge";
 import { breakdownList, formatStrip } from "./breakdown-view";
 import { h } from "./dom";
 import { resultNode } from "./output-view";
@@ -29,6 +29,16 @@ const PRESETS: readonly Preset[] = [
 ];
 
 const BUFFER = 4096;
+
+const VERDICTS: Record<ReferenceVerdict, [BadgeKind, string, string | null]> = {
+  same: ["same", "Identical to the reference", null],
+  diff: ["diff", "Different from the reference", null],
+  "no-reference": ["unverified", "musl is no reference here", "musl does not implement this, so comparing with it proves nothing. The hard cases in section 03 compare with glibc itself."],
+  expected: ["unverified", "Expected difference: musl is not glibc", "musl implements this differently from glibc (see below). The hard cases in section 03 compare with glibc itself."],
+};
+
+const BONUS_NOTE =
+  "Bonus: %b, %B, %S and %C come from bonus/. %S and %C follow glibc's meaning (%ls and %lc), not the subject's %S, which prints non printable characters in octal: that way they can be compared.";
 
 interface Row {
   slot: ArgumentSlot;
@@ -158,11 +168,13 @@ export class PlaygroundView {
     const reference = runFormat(this.module, "reference", format, values, BUFFER);
     const counts = this.rows.filter((row) => row.slot.type === "count");
     counts.forEach((row, index) => (row.input.value = String(mine.counts[index] ?? "")));
-    const identical = compareResults(mine, reference).identical;
     const segments = parseFormat(unescapeText(this.format.value));
     const notes = muslNotes(segments, argumentSlots(segments), values);
+    const [kind, label, explanation] = VERDICTS[referenceVerdict(compareResults(mine, reference).identical, notes)];
+    const parts: HTMLElement[] = [h("div", { class: "pg__verdict" }, badge(kind, label), explanation === null ? null : h("p", {}, explanation))];
+    if (usesBonus(segments)) parts.push(h("p", { class: "pg__bonus" }, BONUS_NOTE));
     this.results.replaceChildren(
-      h("div", { class: "pg__verdict" }, badge(identical ? "same" : "diff", identical ? "Identical to the reference" : "Different from the reference")),
+      ...parts,
       h(
         "div",
         { class: "case__results" },
@@ -171,7 +183,7 @@ export class PlaygroundView {
       ),
       notes.length === 0
         ? h("p", { class: "pg__notes-none" }, "No known difference between musl and glibc for this format.")
-        : h("div", { class: "pg__notes" }, h("p", {}, h("strong", {}, "Where musl and glibc differ:"), " the glibc table in section 02 is the reference for these."), h("ul", {}, ...notes.map((note) => h("li", {}, h("code", {}, escapeText(note.spec)), " ", note.text)))),
+        : h("div", { class: "pg__notes" }, h("p", {}, h("strong", {}, "Where musl and glibc differ:"), " the hard cases in section 03 use glibc itself for these."), h("ul", {}, ...notes.map((note) => h("li", {}, h("code", {}, escapeText(note.spec)), " ", note.text)))),
     );
   }
 }

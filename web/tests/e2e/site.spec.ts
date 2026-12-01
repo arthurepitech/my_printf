@@ -116,6 +116,19 @@ test.describe("once loaded", () => {
     await expect(failing.locator(".result").nth(1)).toContainText("EOVERFLOW");
   });
 
+  test("tags the bonus cases and says that musl is no reference for them", async ({ page }) => {
+    await page.getByRole("button", { name: /^Unsigned, octal, hexadecimal and binary/ }).click();
+    const binary = library(page).locator(".case").filter({ hasText: 'printf("[%b]"' }).first();
+    await expect(binary.getByText("bonus", { exact: true })).toBeVisible();
+    await expect(binary.locator(".badge--same")).toBeVisible();
+    await typeFormat(page, "[%b]");
+    await playground(page).getByLabel(/value of %b/).fill("5");
+    await expect(playground(page).locator(".result__bytes").first()).toHaveText("[101]");
+    await expect(playground(page).locator(".pg__verdict")).toContainText("musl is no reference here");
+    await expect(playground(page).locator(".pg__verdict .badge--diff")).toHaveCount(0);
+    await expect(playground(page).locator(".pg__bonus")).toContainText("follow glibc's meaning");
+  });
+
   test("loads an example and stores the count of %n", async ({ page }) => {
     await page.getByRole("button", { name: /^Ties to even/ }).click();
     await expect(page.getByLabel("Format string")).toHaveValue("%.0f %.0f %.0f");

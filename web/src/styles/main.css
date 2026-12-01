@@ -205,6 +205,11 @@ code {
   white-space: nowrap;
 }
 
+.tag--bonus {
+  border-color: rgba(210, 168, 255, 0.45);
+  color: var(--part-length);
+}
+
 .tag--accent {
   border-color: var(--accent-line);
   background: var(--accent-soft);
@@ -1319,6 +1324,24 @@ h1 span {
 .pg__results {
   display: grid;
   gap: var(--space-3);
+}
+
+.pg__verdict {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+.pg__verdict p,
+.pg__bonus {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.pg__bonus {
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--part-length);
 }
 
 .pg__notes {

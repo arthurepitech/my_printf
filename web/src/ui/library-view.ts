@@ -1,4 +1,6 @@
+import { parseFormat } from "../core/format";
 import type { LibraryCase, LibraryGroup, RecordingStatus } from "../core/library";
+import { usesBonus } from "../core/musl";
 import { caseOutcome, recordingText, shortCommit, summaryText, tally, type Outcome } from "../core/outcome";
 import { runFormat, type PrintfModule } from "../core/runtime";
 import { latin1 } from "../core/values";
@@ -55,6 +57,9 @@ function caseCard(item: LibraryCase, outcome: Outcome, reference: string): HTMLE
   const id = `case-${item.key.replace(/[^a-z0-9]+/gi, "-")}`;
   const recorded = outcome.kind !== "unverified" && outcome.source === "recorded";
   const mine = outcome.kind === "unverified" ? null : outcome.mine;
+  const bonus = usesBonus(parseFormat(item.format))
+    ? h("span", { class: "tag tag--bonus", title: "A bonus of the subject, built from bonus/, with glibc's meaning" }, "bonus")
+    : null;
   return h(
     "li",
     { class: `case case--${outcome.kind}` },
@@ -65,7 +70,7 @@ function caseCard(item: LibraryCase, outcome: Outcome, reference: string): HTMLE
         "header",
         { class: "case__head" },
         h("h4", { id, class: "case__title" }, callText(item)),
-        h("span", { class: "case__badges" }, recorded ? h("span", { class: "tag" }, "x86-64 recording") : null, badge(outcome.kind)),
+        h("span", { class: "case__badges" }, bonus, recorded ? h("span", { class: "tag" }, "x86-64 recording") : null, badge(outcome.kind)),
       ),
       argumentChips(item),
       item.note === null ? null : h("p", { class: "case__note" }, item.note),
