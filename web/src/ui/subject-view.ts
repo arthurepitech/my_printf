@@ -26,7 +26,7 @@ function functionChip(entry: LibraryImports["imports"][number]): HTMLElement {
     "li",
     { class: `fn ${allowed ? "fn--allowed" : "fn--refused"}` },
     h("span", { class: "fn__name" }, entry.name),
-    h("span", { class: "fn__verdict" }, allowed ? "authorized by the subject" : "not authorized by the subject"),
+    h("span", { class: "fn__verdict" }, allowed ? " authorized by the subject" : " not authorized by the subject"),
   );
 }
 
@@ -59,7 +59,7 @@ export function renderSubjectCheck(check: SubjectCheck): HTMLElement {
   if (check.state === "missing") return root;
   const { document } = check;
   const rules = Object.entries(document.makefile).map(([rule, works]) =>
-    h("li", { class: `fn ${works ? "fn--allowed" : "fn--refused"}` }, h("span", { class: "fn__name" }, `make ${rule}`), h("span", { class: "fn__verdict" }, works ? "works" : "broken")),
+    h("li", { class: `fn ${works ? "fn--allowed" : "fn--refused"}` }, h("span", { class: "fn__name" }, `make ${rule}`), h("span", { class: "fn__verdict" }, works ? " works" : " broken")),
   );
   root.append(
     ...document.libraries.map(libraryBlock),

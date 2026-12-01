@@ -730,6 +730,7 @@ h1 span {
 .check .check__meta {
   color: var(--text-3);
   font-size: 13px;
+  overflow-wrap: anywhere;
 }
 
 .check__status {
