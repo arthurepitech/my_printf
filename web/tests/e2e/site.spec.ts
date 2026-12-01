@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 
 const cases = JSON.parse(readFileSync(new URL("../../../tests/golden/cases.json", import.meta.url), "utf8")) as {
@@ -12,6 +13,21 @@ const runHere = allCases.length - nativeOnly;
 const nativeFile = new URL("../../../tests/golden/native.json", import.meta.url);
 const native = existsSync(nativeFile) ? (JSON.parse(readFileSync(nativeFile, "utf8")) as { commit: string }) : null;
 if (native === null && process.env.CI) throw new Error("the CI must build the site after make native");
+
+/** The commit the site was built from, worked out as vite.config.ts does. */
+function buildCommit(): string {
+  if (process.env.GITHUB_SHA !== undefined) return process.env.GITHUB_SHA;
+  try {
+    return execFileSync("git", ["describe", "--always", "--dirty", "--abbrev=40"], { encoding: "utf8" }).trim();
+  } catch (error) {
+    console.warn(`no git commit for this build: ${error instanceof Error ? error.message : String(error)}`);
+    return "";
+  }
+}
+const build = buildCommit();
+/** A recording counts only for the very commit built, without local changes. */
+const nativeCurrent = native !== null && native.commit === build && !build.endsWith("-dirty");
+if (!nativeCurrent && process.env.CI) throw new Error("the CI must record my_printf for the commit it builds");
 
 /** The check of the subject's rules, made by make functions before the build (always in CI). */
 const functionsFile = new URL("../../../ci/functions.json", import.meta.url);
@@ -55,6 +71,9 @@ test.describe("once loaded", () => {
     if (native === null) {
       await expect(summary).toContainText(new RegExp(`^${runHere} of ${allCases.length} cases identical to glibc: ${runHere} run live`));
       await expect(summary).toContainText(`${nativeOnly} more are not verified: this build has no x86-64 recording`);
+    } else if (!nativeCurrent) {
+      await expect(summary).toContainText(new RegExp(`^${runHere} of ${allCases.length} cases identical to glibc: ${runHere} run live`));
+      await expect(summary).toContainText(`${nativeOnly} more are not verified: the x86-64 recording is from commit ${native.commit.slice(0, 7)}, not this build`);
     } else {
       await expect(summary).toContainText(new RegExp(`^${allCases.length} of ${allCases.length} cases identical to glibc: ${runHere} run live in this tab`));
       await expect(summary).toContainText(`${nativeOnly} from the x86-64 recording of this commit (${native.commit.slice(0, 7)})`);
@@ -82,6 +101,11 @@ test.describe("once loaded", () => {
     if (native === null) {
       await expect(hex.locator(".badge--unverified")).toHaveText("Not verified");
       await expect(mine).toContainText("no x86-64 recording");
+      return;
+    }
+    if (!nativeCurrent) {
+      await expect(hex.locator(".badge--unverified")).toHaveText("Not verified");
+      await expect(mine).toContainText("not this build");
       return;
     }
     await expect(hex.locator(".badge--same")).toHaveText("Identical");
