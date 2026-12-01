@@ -92,7 +92,8 @@ static void add_at(bigdec_t *number, int index, uint32_t amount)
 ** Keeps the digits at position and above. The dropped part rounds up when
 ** it is more than half a unit of position, or exactly half and the last
 ** kept digit is odd: round to nearest, ties to even, as glibc does in the
-** default rounding mode.
+** default rounding mode. Callers round at the units or below (%f), or
+** below the first digit (%e, %g): the group of position always exists.
 */
 void bigdec_round(bigdec_t *number, int position)
 {
@@ -104,10 +105,6 @@ void bigdec_round(bigdec_t *number, int position)
 
     if (index >= number->tail)
         return;
-    while (number->head > index) {
-        number->head--;
-        number->limbs[number->head] = 0;
-    }
     number->limbs[index] -= number->limbs[index] % POWERS_OF_TEN[within];
     number->tail = index + 1;
     if (up)
