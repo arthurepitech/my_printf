@@ -94,13 +94,18 @@ fuzz: $(FUZZ)
 	./$(FUZZ) $(or $(SEED),1) $(or $(RUNS),200000)
 
 # The two cases of 2^31 bytes stay out of the slow runs: plain golden covers them.
-sanitize: fclean_tests
+sanitize:
+	$(MAKE) fclean_tests
 	$(MAKE) $(GOLDEN) $(MATRIX) $(FUZZ) EXTRA="$(SANITIZE)"
 	./$(GOLDEN) --skip-huge && ./$(MATRIX) && ./$(FUZZ) 7 50000
 	$(MAKE) fclean_tests
 
-# Docker raises the descriptor limit to 2^30, which Valgrind refuses.
-valgrind: fclean_tests $(GOLDEN)
+# Rebuilt through a sub-make: in tests_run, sanitize has just deleted the
+# binaries this make believes up to date. Docker raises the descriptor
+# limit to 2^30, which Valgrind refuses.
+valgrind:
+	$(MAKE) fclean_tests
+	$(MAKE) $(GOLDEN)
 	ulimit -n 4096 && valgrind --error-exitcode=1 --leak-check=full \
 		--errors-for-leak-kinds=all --trace-children=yes -q \
 		./$(GOLDEN) --skip-huge
