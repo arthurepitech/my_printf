@@ -49,6 +49,7 @@ typedef struct golden_case_s {
     size_t arg_count;
     size_t buffer;
     bool huge;
+    bool native;
     int returned;
     int error;
     const char *stored;

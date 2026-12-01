@@ -195,6 +195,7 @@ def table_entry(case: Case, reference: dict[str, Any] | None) -> str:
         f".arg_count = {len(data['args'])}",
         f".buffer = {data.get('buffer', DEFAULT_BUFFER)}",
         f".huge = {'true' if data.get('huge', False) else 'false'}",
+        f".native = {'true' if 'native' in data else 'false'}",
     ]
     if reference is not None:
         result = reference[case.key]

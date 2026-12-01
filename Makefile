@@ -43,6 +43,8 @@ FUZZ		=	fuzz_tests
 GENERATED	=	tests/golden/cases.gen.c
 CASES		=	tests/golden/cases.json
 REFERENCE	=	tests/golden/glibc.json
+NATIVE		=	tests/golden/native.json
+COMMIT		?=	$(shell git describe --always --dirty --abbrev=40 2>/dev/null)
 TEST_FLAGS	=	-std=c11 -Wall -Wextra -Wno-format -Wno-format-extra-args \
 				-Wno-format-zero-length -g
 SANITIZE	=	-fsanitize=address,undefined -fno-sanitize-recover=all \
@@ -60,9 +62,11 @@ $(UNIT_TESTS): $(SRC) $(wildcard tests/unit/*.c)
 $(GENERATED): $(CASES) $(REFERENCE) tests/golden/generate.py
 	$(PYTHON) -I tests/golden/generate.py $(CASES) $(REFERENCE) $@
 
-$(GOLDEN): $(SRC) $(GENERATED) tests/golden/golden.c tests/golden/capture.c
+$(GOLDEN): $(SRC) $(GENERATED) tests/golden/golden.c tests/golden/capture.c \
+	tests/golden/json.c
 	$(CC) $(TEST_FLAGS) -O1 $(EXTRA) $(CPPFLAGS) -Itests/golden -o $@ \
-		$(SRC) tests/golden/golden.c tests/golden/capture.c
+		$(SRC) tests/golden/golden.c tests/golden/capture.c \
+		tests/golden/json.c
 
 $(RECORDER): $(CASES) tests/golden/generate.py tests/golden/record.c \
 	tests/golden/capture.c tests/golden/json.c
@@ -86,6 +90,13 @@ golden: $(GOLDEN)
 
 reference: $(RECORDER)
 	./$(RECORDER) > $(REFERENCE).tmp && mv $(REFERENCE).tmp $(REFERENCE)
+
+# my_printf's own results for the cases WebAssembly cannot run, recorded on
+# this machine for this commit and checked against glibc: the web page
+# shows them in place of a live run.
+native: $(GOLDEN)
+	./$(GOLDEN) --native "$(or $(COMMIT),unknown)" > $(NATIVE).tmp
+	mv $(NATIVE).tmp $(NATIVE)
 
 matrix: $(MATRIX)
 	./$(MATRIX)
@@ -133,5 +144,5 @@ fclean: clean fclean_tests
 
 re: fclean all
 
-.PHONY: all unit golden reference matrix fuzz sanitize valgrind tests_run \
+.PHONY: all unit golden reference native matrix fuzz sanitize valgrind tests_run \
 	docker_tests web clean fclean_tests fclean re
