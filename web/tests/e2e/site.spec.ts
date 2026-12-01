@@ -163,3 +163,25 @@ test("the header links to the source code and to LinkedIn, in a new tab", async 
     expect(box?.height).toBeGreaterThanOrEqual(44);
   }
 });
+
+/** The policy nginx sends in production: no inline code, nothing from elsewhere. */
+const CSP =
+  "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+
+test("works under the production Content Security Policy", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error" || /Content Security Policy/i.test(message.text())) problems.push(message.text());
+  });
+  page.on("pageerror", (error) => problems.push(error.message));
+  await page.route("**/*", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, headers: { ...response.headers(), "content-security-policy": CSP } });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Run every case" }).click();
+  await expect(page.getByRole("status")).toContainText(`${runHere} of ${runHere} cases identical`);
+  await typeFormat(page, "[%5.2f|%p]");
+  await expect(page.locator(".pg__verdict")).toBeVisible();
+  expect(problems).toEqual([]);
+});
