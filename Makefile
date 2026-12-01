@@ -126,6 +126,11 @@ native: $(GOLDEN)
 	./$(GOLDEN) --native "$(or $(COMMIT),unknown)" > $(NATIVE).tmp
 	mv $(NATIVE).tmp $(NATIVE)
 
+# The subject's rules on the delivered libraries; the CI runs it in the
+# reference image, so the list is what the Makefiles build there.
+functions:
+	COMMIT="$(COMMIT)" sh ci/check-functions.sh
+
 matrix: $(MATRIX)
 	./$(MATRIX)
 
@@ -150,7 +155,7 @@ valgrind:
 		./$(GOLDEN) --skip-huge
 
 # Everything, on Linux x86-64 with glibc 2.41 (or make docker_tests).
-check: tests_run golden matrix fuzz sanitize valgrind
+check: tests_run functions golden matrix fuzz sanitize valgrind
 	$(MAKE) -C bonus tests_run
 
 docker_tests:
@@ -162,4 +167,4 @@ web:
 	$(MAKE) -C web
 
 .PHONY: all clean fclean re unit_tests tests_run golden reference native \
-	matrix fuzz sanitize valgrind check docker_tests web
+	functions matrix fuzz sanitize valgrind check docker_tests web

@@ -12,13 +12,39 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }} # releases queue, never cut short
 
+env:
+  IN_GLIBC: docker run --rm -v ${{ github.workspace }}:/src -w /src my-printf-glibc
+
 jobs:
+  # Both files feed the site built below, so the page shows what this very run saw. Built in
+  # the reference image with the Makefiles' own flags: the runner's gcc would add _FORTIFY_SOURCE
+  # and the stack protector, which the delivered Makefiles do not ask for.
+  subject:
+    name: The subject's rules and the x86-64 recording, in the reference image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+      - name: Build the reference environment (Debian trixie, glibc 2.41, pinned)
+        run: docker build --platform linux/amd64 -t my-printf-glibc -f tests/glibc.Dockerfile tests
+      - name: Makefile rules, imported functions and va_copy, on the delivered libraries
+        run: $IN_GLIBC make functions COMMIT="$GITHUB_SHA"
+      - name: my_printf on x86-64, for the cases WebAssembly cannot run
+        run: $IN_GLIBC make native COMMIT="$GITHUB_SHA"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: recordings
+          path: |
+            ci/functions.json
+            tests/golden/native.json
+          retention-days: 7
+
   c:
     name: C build and tests against glibc 2.41
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    env:
-      IN_GLIBC: docker run --rm -v ${{ github.workspace }}:/src -w /src my-printf-glibc
     steps:
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
         with:
@@ -27,8 +53,10 @@ jobs:
         run: docker build --platform linux/amd64 -t my-printf-glibc -f tests/glibc.Dockerfile tests
       - name: Build without warnings
         run: $IN_GLIBC make CFLAGS="-std=c11 -Wall -Wextra -Wpedantic -Wshadow -Wformat=2 -Wconversion -Wsign-conversion -O2 -Werror"
-      - name: Unit tests
-        run: $IN_GLIBC make unit
+      - name: Unit tests (make tests_run, as the subject names it)
+        run: $IN_GLIBC make tests_run
+      - name: Unit tests of the bonus
+        run: $IN_GLIBC make -C bonus tests_run
       - name: The committed glibc results are what glibc prints
         run: |
           $IN_GLIBC make reference
@@ -46,6 +74,7 @@ jobs:
 
   web:
     name: Web playground
+    needs: subject
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -59,6 +88,10 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: web/package-lock.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: recordings
+          path: ${{ github.workspace }}
       - name: Build WebAssembly
         run: make wasm
       - name: Install
@@ -79,7 +112,7 @@ jobs:
 
   release:
     name: Publish the signed site image
-    needs: [c, web]
+    needs: [subject, c, web]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
