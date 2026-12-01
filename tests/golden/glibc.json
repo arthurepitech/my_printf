@@ -1436,6 +1436,18 @@
       "printf": {"returned": 8, "errno": null, "length": 8, "hash": "384ec696bf12e567"},
       "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "384ec696bf12e567"}
     },
+    "unknown/star-left-keeps-zero": {
+      "args": [{"type": "int", "value": "-9"}],
+      "snprintf": {"returned": 7, "errno": null, "output": "[%-09y]", "counts": []},
+      "printf": {"returned": 7, "errno": null, "length": 7, "hash": "93d12628b8786ed1"},
+      "dprintf": {"returned": 7, "errno": null, "length": 7, "hash": "93d12628b8786ed1"}
+    },
+    "unknown/star-int-min": {
+      "args": [{"type": "int", "value": "-2147483648"}],
+      "snprintf": {"returned": 25, "errno": null, "output": "[%-18446744071562067968y]", "counts": []},
+      "printf": {"returned": 25, "errno": null, "length": 25, "hash": "ca6037acdc4b2bf3"},
+      "dprintf": {"returned": 25, "errno": null, "length": 25, "hash": "ca6037acdc4b2bf3"}
+    },
     "limits/width-too-large": {
       "args": [{"type": "int", "value": "1"}],
       "snprintf": {"returned": -1, "errno": "EOVERFLOW", "output": "abc", "counts": []},
@@ -1531,6 +1543,30 @@
       "snprintf": {"returned": 3, "errno": null, "output": "[5]", "counts": []},
       "printf": {"returned": 3, "errno": null, "length": 3, "hash": "dc7fd61a20f2bd80"},
       "dprintf": {"returned": 3, "errno": null, "length": 3, "hash": "dc7fd61a20f2bd80"}
+    },
+    "quirks/zeros-after": {
+      "args": [{"type": "int", "value": "-12"}, {"type": "double", "bits": "3ff8000000000000"}],
+      "snprintf": {"returned": 14, "errno": null, "output": "[1.5000000000]", "counts": []},
+      "printf": {"returned": 14, "errno": null, "length": 14, "hash": "3f67f4aabd3d942f"},
+      "dprintf": {"returned": 14, "errno": null, "length": 14, "hash": "3f67f4aabd3d942f"}
+    },
+    "quirks/zeros-after-exponent": {
+      "args": [{"type": "int", "value": "-16"}, {"type": "double", "bits": "3ff8000000000000"}],
+      "snprintf": {"returned": 20, "errno": null, "output": "%y[1.500000e+000000]", "counts": []},
+      "printf": {"returned": 20, "errno": null, "length": 20, "hash": "6540b6b7ed4c93e5"},
+      "dprintf": {"returned": 20, "errno": null, "length": 20, "hash": "6540b6b7ed4c93e5"}
+    },
+    "quirks/hex-unpadded": {
+      "args": [{"type": "int", "value": "-12"}, {"type": "double", "bits": "3ff8000000000000"}],
+      "snprintf": {"returned": 12, "errno": null, "output": "%y[0x1.8p+0]", "counts": []},
+      "printf": {"returned": 12, "errno": null, "length": 12, "hash": "8bd7ee59f9fc5d4b"},
+      "dprintf": {"returned": 12, "errno": null, "length": 12, "hash": "8bd7ee59f9fc5d4b"}
+    },
+    "quirks/i18n-second-parser": {
+      "args": [{"type": "double", "bits": "3ff8000000000000"}],
+      "snprintf": {"returned": 7, "errno": null, "output": "%y[.  ]", "counts": []},
+      "printf": {"returned": 7, "errno": null, "length": 7, "hash": "b469e6cc56f61cc5"},
+      "dprintf": {"returned": 7, "errno": null, "length": 7, "hash": "b469e6cc56f61cc5"}
     }
   }
 }

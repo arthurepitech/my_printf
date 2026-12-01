@@ -154,3 +154,12 @@ Test(floats, i18n_flag_hides_digits)
     EXPECT("[.|  .|-.]", "[%If|%I10f|%I010f]", 1.5, 1.5, -1.5);
     EXPECT("[0x1.8p+0]", "[%Ia]", 1.5);
 }
+
+Test(engine, second_parser_quirks)
+{
+    EXPECT("[1.5000000000]", "[%0*hf]", -12, 1.5);
+    EXPECT("%y[0x1.8p+0]", "%y[%0*a]", -12, 1.5);
+    EXPECT("[%-09y]", "[%0*y]", -9);
+    EXPECT("[%-18446744071562067968y]", "[%*y]", INT_MIN);
+    EXPECT("%y|abc%", "%y|abc%");
+}

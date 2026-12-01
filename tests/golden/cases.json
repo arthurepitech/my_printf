@@ -342,7 +342,9 @@
         {"id": "dangling-after-h", "format": "%hc|abc%", "args": [["char", "'h'"]], "note": "h before c also hands the format to the second parser."},
         {"id": "digit-after-star", "format": "[%*0d]", "args": [["int", "3"], ["int", "42"]]},
         {"id": "star-as-conversion", "format": "[%5*d]", "args": [["int", "3"]]},
-        {"id": "double-point", "format": "[%..3d]", "args": []}
+        {"id": "double-point", "format": "[%..3d]", "args": []},
+        {"id": "star-left-keeps-zero", "format": "[%0*y]", "args": [["int", "-9"]], "note": "A - among the flags cancels 0; the - of a negative * width does not."},
+        {"id": "star-int-min", "format": "[%*y]", "args": [["int", "INT_MIN"]], "note": "glibc negates INT_MIN in an int, which stays negative, then prints it as an unsigned long.", "native": "unsigned long is 32 bits in WebAssembly"}
       ]
     },
     {
@@ -372,7 +374,11 @@
         {"id": "i18n-hex-float", "format": "[%Ia]", "args": [["double", "1.5"]], "note": "%a is not affected."},
         {"id": "h-float", "format": "[%hf]", "args": [["double", "1.5"]], "note": "h means nothing for floating point; it switches to the second parser."},
         {"id": "l-float", "format": "[%lf]", "args": [["double", "1.5"]]},
-        {"id": "z-upper", "format": "[%Zu]", "args": [["size_t", "5"]], "note": "Z is an old glibc name for z."}
+        {"id": "z-upper", "format": "[%Zu]", "args": [["size_t", "5"]], "note": "Z is an old glibc name for z."},
+        {"id": "zeros-after", "format": "[%0*hf]", "args": [["int", "-12"], ["double", "1.5"]], "note": "In glibc's second parser, a negative * width with the 0 flag puts the zeros after the number."},
+        {"id": "zeros-after-exponent", "format": "%y[%0*e]", "args": [["int", "-16"], ["double", "1.5"]], "note": "Even after the exponent."},
+        {"id": "hex-unpadded", "format": "%y[%0*a]", "args": [["int", "-12"], ["double", "1.5"]], "note": "For %a, the same case gets no padding at all."},
+        {"id": "i18n-second-parser", "format": "%y[%I-6.2f]", "args": [["double", "1.5"]], "note": "Digits vanish after the width is counted: 1.50 and two spaces become a point and two spaces."}
       ]
     }
   ]
