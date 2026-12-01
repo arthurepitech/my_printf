@@ -12,7 +12,7 @@ docker_tests` builds the reference image and runs `make tests_run` inside it.
 
 ## Golden cases
 
-`cases.json` holds 255 cases in 17 topics. Each one has a format, typed arguments written as C
+`cases.json` holds 261 cases in 17 topics. Each one has a format, typed arguments written as C
 source (`INT_MIN`, `0x1p-1074`, `"text"`, `null`), and optionally a buffer size for snprintf.
 `generate.py` turns them into C calls with the right types.
 
