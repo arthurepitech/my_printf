@@ -8,7 +8,9 @@
 | `glibc.Dockerfile` | The reference environment: Debian trixie for x86-64, glibc 2.41, pinned by digest and by archive snapshot |
 
 All the suites compare with glibc itself, so they run on Linux x86-64. Elsewhere, `make
-docker_tests` builds the reference image and runs `make tests_run` inside it.
+docker_tests` builds the reference image and runs `make check` inside it. The unit tests are
+linked with `libmy.a`, as the subject's `unit_tests` rule asks; the suites against glibc build
+the bonus sources, for my_snprintf and my_dprintf.
 
 ## Golden cases
 
@@ -21,7 +23,12 @@ source (`INT_MIN`, `0x1p-1074`, `"text"`, `null`), and optionally a buffer size 
   by `%n`, and the length and hash of what reached the descriptor. The exact value of each
   argument is recorded too, for the web playground.
 - `make golden` runs the same calls through my_snprintf, my_printf and my_dprintf and requires
-  all of it to be identical.
+  the bytes, the return values and the `%n` values to be identical. errno is not compared: the
+  subject forbids the C library, errno included, so my_printf never sets it.
+- `make native COMMIT=<sha>` runs the cases marked `native` (those WebAssembly cannot run: 64
+  bit `long` and pointers, the x87 `long double`), fails if one differs from glibc, and writes
+  my_printf's results with the commit and a description of the machine to `native.json`. The
+  web page shows them in place of a live run.
 
 The CI records `glibc.json` again in the pinned image and fails if it differs from the
 committed file: the reference shipped with the site is what glibc 2.41 prints.
@@ -44,6 +51,14 @@ both outputs, and the same seed replays it.
 any invalid access or undefined behaviour aborts the run. `make valgrind` runs the golden suite
 under Memcheck, leaks included. Both leave out the two cases that write 2^31 bytes, which the
 plain golden run covers.
+
+## The subject's rules
+
+`make functions` (`ci/check-functions.sh`) builds `libmy.a` and `bonus/libmy.a` with their
+Makefiles, checks that each rule the subject names does what it says, lists the functions the
+archives import, and fails on any name outside `subject/allowed-functions.txt` or on `va_copy`
+in the sources. It writes `ci/functions.json` for the site. Symbols that the compiler or the
+linker add (`_GLOBAL_OFFSET_TABLE_`, `__stack_chk_fail`...) are listed apart.
 
 ## What is not compared
 

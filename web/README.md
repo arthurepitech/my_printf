@@ -11,16 +11,30 @@ npm run dev  # local server with hot reload
 
 | Folder | Content |
 |---|---|
-| `wasm/` | The C entry points of the module: my_vsnprintf and the C library's vsnprintf on one argument buffer |
-| `src/core/` | Format parser, plain language explanations, argument layout in linear memory, case library, musl notes |
+| `wasm/` | The C entry points of the module: my_printf's engine (the bonus build, writing into memory) and the C library's vsnprintf on one argument buffer |
+| `src/core/` | Format parser, plain language explanations, argument layout in linear memory, case library, x86-64 recording, subject check, musl notes |
 | `src/ui/` | Case library, free mode, format breakdown; DOM built with `textContent` only |
 | `src/styles/` | One mobile first stylesheet: tokens (colours, type scale, spacing), breakpoints at 600, 900 and 1100 px |
 | `tests/` | `unit/`, `integration/` (the WebAssembly build against glibc's results), `e2e/` (Playwright, desktop and mobile, no horizontal scroll at 360 px) |
 
 The case library reads `tests/golden/cases.json` and `tests/golden/glibc.json`, which the
 continuous integration records with glibc 2.41 on x86-64. Cases whose arguments do not exist
-in wasm32 (64 bit `long`, `size_t` or pointers, the x87 layout of `%La`) are marked and only
-checked natively.
+in wasm32 (64 bit `long`, `size_t` or pointers, the x87 layout of `%La`) show my_printf's
+results from `tests/golden/native.json`, recorded on x86-64 by `make native`; the page says so
+when that recording is missing or from another commit. errno is not compared: the subject
+forbids it, so my_printf never sets it.
+
+The section on the subject's rules reads `ci/functions.json`, written by `make functions` on
+the compiled libraries. Both files are generated, not committed: the CI makes them in the run
+that builds the site, and the page shows a verified state only when their commit is the one it
+was built from.
+
+The module is built from the bonus sources (`bonus/src/extension.c` in place of
+`src/extension.c`), so the page can show `%b` and `%S`; it writes into memory through
+my_snprintf's path where `libmy.a` calls `write(2)`. In free mode the reference is musl, the C
+library of Emscripten: where musl lacks a feature (`%b`, `wN`, unknown conversions) the page
+says it is no reference, and where it is known to print otherwise it calls the difference
+expected.
 
 Arguments are written in the module's memory the way clang lays out a variadic call for
 wasm32 (4 byte slots, 8 byte alignment for 64 and 128 bit values), and both functions read
