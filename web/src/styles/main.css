@@ -599,6 +599,7 @@ h1 span {
 
 .anatomy-parts__item {
   display: grid;
+  align-content: start;
   gap: var(--space-1);
   padding: 12px var(--space-4);
   border-left: 3px solid currentColor;
