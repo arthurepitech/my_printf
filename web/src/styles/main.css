@@ -2042,9 +2042,24 @@ h1 span {
 .tp__license summary {
   display: flex;
   align-items: center;
+  gap: var(--space-2);
   min-height: var(--target);
   color: var(--text);
   cursor: pointer;
+}
+
+/* A flex summary loses the browser's triangle: this one turns when the text is open. */
+.tp__license summary::before {
+  content: "";
+  flex: none;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 7px solid var(--accent);
+  transition: transform 0.15s ease;
+}
+
+.tp__license[open] summary::before {
+  transform: rotate(90deg);
 }
 
 .tp__license pre {
