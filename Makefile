@@ -2,7 +2,7 @@
 ## EPITECH PROJECT, 2022
 ## my_printf
 ## File description:
-## Builds libmy.a and runs the tests against glibc
+## Builds libmy.a, runs the tests against glibc, builds the web playground
 ##
 
 CC			?=	cc
@@ -111,6 +111,9 @@ docker_tests:
 	docker run --rm --platform linux/amd64 -v "$(CURDIR)":/src -w /src \
 		$(TEST_IMAGE) make tests_run
 
+web:
+	$(MAKE) -C web
+
 clean:
 	rm -f $(OBJ) *.gcda *.gcno
 
@@ -124,4 +127,4 @@ fclean: clean fclean_tests
 re: fclean all
 
 .PHONY: all unit golden reference matrix fuzz sanitize valgrind tests_run \
-	docker_tests clean fclean_tests fclean re
+	docker_tests web clean fclean_tests fclean re

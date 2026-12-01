@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>my_printf: printf rebuilt in C, checked against glibc in your browser</title>
+    <meta name="description" content="my_printf, a reimplementation of the C printf family, compiled to WebAssembly. Compare its output with glibc on a library of hard cases, or on your own format strings." />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a0c10" />
+    <meta property="og:title" content="my_printf, checked against glibc" />
+    <meta property="og:description" content="printf rebuilt in C, compared byte for byte with glibc, in your browser." />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip-link" href="#library">Skip to the case library</a>
+    <header class="topbar">
+      <div class="topbar__inner">
+        <a class="brand" href="#top">
+          <img class="brand__mark" src="./favicon.svg" alt="" width="28" height="28" />
+          <span class="brand__name">my_printf</span>
+        </a>
+        <nav class="topbar__nav" aria-label="Sections">
+          <a href="#anatomy">How it reads</a>
+          <a href="#library">Hard cases</a>
+          <a href="#playground">Your format</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#quality">Tests</a>
+        </nav>
+        <ul class="topbar__links" aria-label="Elsewhere">
+          <li><a class="icon-link" href="https://github.com/arthurepitech/my_printf" target="_blank" rel="noopener noreferrer" aria-label="Source code on GitHub (opens in a new tab)" title="Source code on GitHub"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg></a></li>
+          <li><a class="icon-link" href="https://www.linkedin.com/in/arthur-dossantos-tech/" target="_blank" rel="noopener noreferrer" aria-label="Arthur Dos Santos on LinkedIn (opens in a new tab)" title="Arthur Dos Santos on LinkedIn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" /></svg></a></li>
+        </ul>
+      </div>
+    </header>
+
+    <div class="page">
+      <main id="top">
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero__text">
+            <p class="eyebrow">printf, rebuilt and checked against glibc</p>
+            <h1 id="hero-title">my<span>_</span>printf</h1>
+            <p class="lede">
+              The C printf family, written again from scratch: every flag, width, precision and
+              length modifier, integers in four bases, characters, strings, pointers and exact
+              floating point. Here it runs in your browser, next to what glibc prints for the same
+              call.
+            </p>
+            <div class="hero__actions">
+              <a class="button button--primary" href="#library">See the hard cases</a>
+              <a class="button" href="#playground">Try your own format</a>
+            </div>
+            <p class="hero__privacy">Everything runs in this tab: the C code is compiled to WebAssembly.</p>
+          </div>
+          <section class="project-card" aria-label="About the project">
+            <dl>
+              <div>
+                <dt>School</dt>
+                <dd><span class="tag tag--accent">Epitech</span><span class="tag">Tek1</span></dd>
+              </div>
+              <div>
+                <dt>Timeline</dt>
+                <dd><span class="tag">2022</span><span class="tag">Revised 2026</span></dd>
+              </div>
+              <div>
+                <dt>Team</dt>
+                <dd><span class="tag">Solo</span></dd>
+              </div>
+              <div>
+                <dt>Stack</dt>
+                <dd><span class="tag">C11</span><span class="tag">Emscripten</span><span class="tag">WebAssembly</span><span class="tag">TypeScript</span></dd>
+              </div>
+              <div>
+                <dt>Skills</dt>
+                <dd><span class="tag">Parsing</span><span class="tag">Floating point</span><span class="tag">Testing</span></dd>
+              </div>
+            </dl>
+          </section>
+        </section>
+
+        <ul class="metrics" aria-label="Key figures">
+          <li><strong data-metric="cases">261/261</strong><span>hard cases identical to glibc 2.41</span></li>
+          <li><strong>884,736</strong><span>flag, width and precision combinations compared</span></li>
+          <li>
+            <strong>3</strong><span>ways out, checked each time</span>
+            <span class="metrics__tags"><span class="tag">printf</span><span class="tag">dprintf</span><span class="tag">snprintf</span></span>
+          </li>
+          <li><strong data-metric="size">30 KB</strong><span>of WebAssembly, glibc's results included in the page</span></li>
+        </ul>
+
+        <section class="section" id="anatomy" aria-labelledby="anatomy-title">
+          <header class="section-head">
+            <p class="section-head__index">01</p>
+            <h2 id="anatomy-title">How printf reads a format</h2>
+            <p>
+              Text is copied as it is. Each <code>%</code> starts a conversion specification: up to
+              five parts, always in this order, and only the last one is required.
+            </p>
+          </header>
+          <div class="anatomy-card">
+            <p class="anatomy-card__example" aria-label="Example: percent, flags minus and zero, width 8, precision 3, length L, conversion f">
+              <span class="seg seg--percent">%</span><span class="seg seg--flags">-0</span><span class="seg seg--width">8</span><span class="seg seg--precision">.3</span><span class="seg seg--length">L</span><span class="seg seg--conversion">f</span>
+            </p>
+            <ol class="anatomy-parts">
+              <li class="anatomy-parts__item anatomy-parts__item--flags"><strong>Flags</strong><span>How to pad and sign: <code>-</code> left, <code>0</code> zeros, <code>+</code> or space for the sign, <code>#</code> alternate form.</span></li>
+              <li class="anatomy-parts__item anatomy-parts__item--width"><strong>Width</strong><span>The minimum number of characters, or <code>*</code> to read it from an argument.</span></li>
+              <li class="anatomy-parts__item anatomy-parts__item--precision"><strong>Precision</strong><span>Digits after the point, minimum digits of an integer, or maximum bytes of a string.</span></li>
+              <li class="anatomy-parts__item anatomy-parts__item--length"><strong>Length</strong><span>The type of the argument: <code>hh</code> <code>h</code> <code>l</code> <code>ll</code> <code>L</code> <code>j</code> <code>z</code> <code>t</code> and the C23 <code>wN</code>.</span></li>
+              <li class="anatomy-parts__item anatomy-parts__item--conversion"><strong>Conversion</strong><span>What to print, and how.</span></li>
+            </ol>
+          </div>
+          <div class="families">
+            <article class="family">
+              <h3>Integers</h3>
+              <ul class="tags"><li class="tag">%d</li><li class="tag">%i</li><li class="tag">%u</li><li class="tag">%o</li><li class="tag">%x</li><li class="tag">%X</li><li class="tag">%b</li><li class="tag">%B</li></ul>
+              <p>Decimal, octal, hexadecimal and binary. INT_MIN and ULLONG_MAX included.</p>
+            </article>
+            <article class="family">
+              <h3>Text</h3>
+              <ul class="tags"><li class="tag">%c</li><li class="tag">%s</li><li class="tag">%lc</li><li class="tag">%ls</li><li class="tag">%%</li></ul>
+              <p>Bytes and wide characters, converted as the C locale says.</p>
+            </article>
+            <article class="family">
+              <h3>Floating point</h3>
+              <ul class="tags"><li class="tag">%f</li><li class="tag">%e</li><li class="tag">%g</li><li class="tag">%a</li><li class="tag">%Lf</li></ul>
+              <p>Exact decimal expansion, then rounding to the nearest, ties to even.</p>
+            </article>
+            <article class="family">
+              <h3>Pointers and counts</h3>
+              <ul class="tags"><li class="tag">%p</li><li class="tag">%n</li></ul>
+              <p>Addresses in hexadecimal, and the number of bytes written so far.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" id="library" aria-labelledby="library-title">
+          <header class="section-head">
+            <p class="section-head__index">02</p>
+            <h2 id="library-title">Hard cases, next to glibc</h2>
+            <p>
+              Each case runs my_printf here, compiled to WebAssembly, and shows what glibc 2.41
+              printed for the same call on Linux, recorded by the continuous integration.
+              Invisible bytes are shown: <span class="glyph">·</span> space, <span class="glyph">→</span> tab, <span class="glyph">↵</span> newline, <span class="glyph">␀</span> zero byte.
+            </p>
+          </header>
+          <div id="library-app" class="library" aria-busy="true">
+            <p class="loading">Loading my_printf…</p>
+          </div>
+        </section>
+
+        <section class="section" id="playground" aria-labelledby="playground-title">
+          <header class="section-head">
+            <p class="section-head__index">03</p>
+            <h2 id="playground-title">Try your own format</h2>
+            <p>
+              Type a format string: the page finds the arguments it needs and explains each
+              specification. The reference on the right is the C library of this WebAssembly build,
+              which is musl, not glibc: where the two are known to disagree, the page says so.
+            </p>
+          </header>
+          <div id="playground-app" class="playground" aria-busy="true">
+            <p class="loading">Loading my_printf…</p>
+          </div>
+        </section>
+
+        <section class="section" id="architecture" aria-labelledby="arch-title">
+          <header class="section-head">
+            <p class="section-head__index">04</p>
+            <h2 id="arch-title">Architecture</h2>
+            <p>
+              One parser, one formatter per family of conversions, and a single output path that
+              counts every byte. The same C builds the Linux library and the WebAssembly module of
+              this page.
+            </p>
+          </header>
+          <ol class="arch">
+            <li class="arch__col">
+              <h3 class="arch__label">Parse</h3>
+              <div class="arch__box arch__box--accent"><strong>spec_parse</strong><span>Flags, width, precision, one length modifier, the conversion. Overflowing numbers are errors.</span></div>
+              <div class="arch__box"><strong>engine</strong><span>Copies the text and dispatches. Models glibc's two parsers, and when the second one takes over.</span></div>
+            </li>
+            <li class="arch__col">
+              <h3 class="arch__label">Convert</h3>
+              <div class="arch__box"><strong>integers, text, pointers</strong><span>Sign, prefix, precision zeros and padding, computed on unsigned magnitudes.</span></div>
+              <div class="arch__box"><strong>bigdec</strong><span>The exact decimal value of a double or long double, in base 10^9, rounded half to even.</span></div>
+            </li>
+            <li class="arch__col">
+              <h3 class="arch__label">Output</h3>
+              <div class="arch__box"><strong>output</strong><span>A descriptor or a bounded string. Counts past INT_MAX, retries short writes, keeps glibc's 128 byte blocks on failure.</span></div>
+            </li>
+            <li class="arch__col">
+              <h3 class="arch__label">Builds</h3>
+              <div class="arch__box"><strong>gcc → libmy.a</strong><span>my_printf, my_dprintf, my_snprintf and their va_list forms.</span></div>
+              <div class="arch__box"><strong>Emscripten → .wasm</strong><span>The same sources, called with arguments laid out as a real variadic call.</span></div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="section" id="quality" aria-labelledby="quality-title">
+          <header class="section-head">
+            <p class="section-head__index">05</p>
+            <h2 id="quality-title">Tested against the real thing</h2>
+            <p>Every suite compares with glibc itself, on a pinned Debian image, and runs on each push.</p>
+          </header>
+          <ul class="quality">
+            <li class="quality__item"><strong data-metric="case-count">261</strong><h3>Golden cases</h3><p>Through my_printf, my_dprintf and my_snprintf: bytes, return value, errno and %n, against glibc 2.41.</p></li>
+            <li class="quality__item"><strong>884,736</strong><h3>Combinations</h3><p>Every flag set, with literal and * widths and precisions, on every conversion, length and extreme value.</p></li>
+            <li class="quality__item"><strong>250,000</strong><h3>Random formats</h3><p>Generated from a seed on each run and compared with glibc, 50,000 of them under AddressSanitizer and UBSan.</p></li>
+            <li class="quality__item"><strong>74</strong><h3>Unit tests</h3><p>Criterion: parser, output path, exact decimals, and one test for each bug of the first version.</p></li>
+          </ul>
+        </section>
+
+        <section class="section" id="notes" aria-labelledby="notes-title">
+          <header class="section-head">
+            <p class="section-head__index">06</p>
+            <h2 id="notes-title">Design notes</h2>
+            <p>Three choices that shape the project.</p>
+          </header>
+          <div class="notes">
+            <article>
+              <h3>Exact decimals, no shortcuts</h3>
+              <p>
+                A double is an integer times a power of two, so its decimal expansion is finite.
+                my_printf computes all of it, then rounds once. That is why 0.35 prints as 0.3 with
+                one decimal, and 2.5 as 2 with none, exactly like glibc.
+              </p>
+            </article>
+            <article>
+              <h3>glibc as the specification</h3>
+              <p>
+                Where the C standard leaves room, the answer is what glibc prints: (nil) and
+                (null), unknown conversions printed back, its second parser, even its quirks.
+                Each one has a test.
+              </p>
+            </article>
+            <article>
+              <h3>One way out</h3>
+              <p>
+                Every byte goes through one function that buffers, counts and checks write(2). No
+                allocation, no global state: a call cannot leak, and an error is never silent.
+              </p>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>Epitech project (2022), revised in 2026. Designed and built by Arthur Dos Santos.</p>
+        <nav aria-label="Elsewhere">
+          <a href="https://github.com/arthurepitech">GitHub</a>
+          <a href="https://www.linkedin.com/in/arthur-dossantos-tech/">LinkedIn</a>
+        </nav>
+      </footer>
+    </div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
