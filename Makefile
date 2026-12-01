@@ -2,13 +2,14 @@
 ## EPITECH PROJECT, 2022
 ## my_printf
 ## File description:
-## Builds libmy.a and runs the unit tests
+## Builds libmy.a and runs the tests against glibc
 ##
 
 CC			?=	cc
 CFLAGS		+=	-std=c11 -Wall -Wextra -Wpedantic -Wshadow -Wformat=2 \
 				-Wconversion -Wsign-conversion -O2
 CPPFLAGS	+=	-Iinclude
+PYTHON		?=	python3
 
 SRC			=	src/my_printf.c				\
 				src/my_snprintf.c			\
@@ -35,8 +36,14 @@ OBJ			=	$(SRC:.c=.o)
 NAME		=	libmy.a
 
 UNIT_TESTS	=	unit_tests
+GOLDEN		=	golden_tests
+RECORDER	=	golden_record
+GENERATED	=	tests/golden/cases.gen.c
+CASES		=	tests/golden/cases.json
+REFERENCE	=	tests/golden/glibc.json
 TEST_FLAGS	=	-std=c11 -Wall -Wextra -Wno-format -Wno-format-extra-args \
 				-Wno-format-zero-length -g
+TEST_IMAGE	=	my-printf-glibc
 
 all: $(NAME)
 
@@ -46,17 +53,47 @@ $(NAME): $(OBJ)
 $(UNIT_TESTS): $(SRC) $(wildcard tests/unit/*.c)
 	$(CC) $(TEST_FLAGS) $(CPPFLAGS) --coverage -o $@ $^ -lcriterion
 
+$(GENERATED): $(CASES) $(REFERENCE) tests/golden/generate.py
+	$(PYTHON) -I tests/golden/generate.py $(CASES) $(REFERENCE) $@
+
+$(GOLDEN): $(SRC) $(GENERATED) tests/golden/golden.c tests/golden/capture.c
+	$(CC) $(TEST_FLAGS) -O1 $(EXTRA) $(CPPFLAGS) -Itests/golden -o $@ \
+		$(SRC) tests/golden/golden.c tests/golden/capture.c
+
+$(RECORDER): $(CASES) tests/golden/generate.py tests/golden/record.c \
+	tests/golden/capture.c
+	$(PYTHON) -I tests/golden/generate.py $(CASES) - tests/golden/cases.rec.c
+	$(CC) $(TEST_FLAGS) -Itests/golden -o $@ tests/golden/record.c \
+		tests/golden/capture.c
+
 unit: $(UNIT_TESTS)
 	./$(UNIT_TESTS)
 
-tests_run: unit
+golden: $(GOLDEN)
+	./$(GOLDEN)
+
+reference: $(RECORDER)
+	./$(RECORDER) > $(REFERENCE).tmp && mv $(REFERENCE).tmp $(REFERENCE)
+
+tests_run: unit golden
+
+# The reference environment (glibc 2.41, x86-64), for machines without it.
+docker_tests:
+	docker build --platform linux/amd64 -t $(TEST_IMAGE) -f tests/glibc.Dockerfile tests
+	docker run --rm --platform linux/amd64 -v "$(CURDIR)":/src -w /src \
+		$(TEST_IMAGE) make tests_run
 
 clean:
 	rm -f $(OBJ) *.gcda *.gcno
 
-fclean: clean
-	rm -f $(NAME) $(UNIT_TESTS)
+fclean_tests:
+	rm -f $(UNIT_TESTS) $(GOLDEN) $(RECORDER) $(GENERATED) \
+		tests/golden/cases.rec.c
+
+fclean: clean fclean_tests
+	rm -f $(NAME)
 
 re: fclean all
 
-.PHONY: all unit tests_run clean fclean re
+.PHONY: all unit golden reference tests_run docker_tests clean fclean_tests \
+	fclean re

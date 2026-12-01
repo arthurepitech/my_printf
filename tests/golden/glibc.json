@@ -1,0 +1,1536 @@
+{
+  "library": "glibc 2.41",
+  "machine": "x86_64",
+  "cases": {
+    "basics/plain-text": {
+      "args": [],
+      "snprintf": {"returned": 13, "errno": null, "output": "Hello, world\u000a", "counts": []},
+      "printf": {"returned": 13, "errno": null, "length": 13, "hash": "38d10e4144983d15"},
+      "dprintf": {"returned": 13, "errno": null, "length": 13, "hash": "38d10e4144983d15"}
+    },
+    "basics/empty": {
+      "args": [],
+      "snprintf": {"returned": 0, "errno": null, "output": "", "counts": []},
+      "printf": {"returned": 0, "errno": null, "length": 0, "hash": "cbf29ce484222325"},
+      "dprintf": {"returned": 0, "errno": null, "length": 0, "hash": "cbf29ce484222325"}
+    },
+    "basics/percent": {
+      "args": [],
+      "snprintf": {"returned": 9, "errno": null, "output": "100% sure", "counts": []},
+      "printf": {"returned": 9, "errno": null, "length": 9, "hash": "76376bd4c9951bfc"},
+      "dprintf": {"returned": 9, "errno": null, "length": 9, "hash": "76376bd4c9951bfc"}
+    },
+    "basics/percent-flags": {
+      "args": [],
+      "snprintf": {"returned": 3, "errno": null, "output": "[%]", "counts": []},
+      "printf": {"returned": 3, "errno": null, "length": 3, "hash": "dcb6d61a2121fff0"},
+      "dprintf": {"returned": 3, "errno": null, "length": 3, "hash": "dcb6d61a2121fff0"}
+    },
+    "basics/three-ints": {
+      "args": [{"type": "int", "value": "0"}, {"type": "int", "value": "42"}, {"type": "int", "value": "-42"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "0 42 -42", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "fc0f51ad08029906"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "fc0f51ad08029906"}
+    },
+    "basics/strings-glued": {
+      "args": [{"type": "string"}, {"type": "string"}, {"type": "string"}],
+      "snprintf": {"returned": 9, "errno": null, "output": "my_printf", "counts": []},
+      "printf": {"returned": 9, "errno": null, "length": 9, "hash": "36db92504cb4624f"},
+      "dprintf": {"returned": 9, "errno": null, "length": 9, "hash": "36db92504cb4624f"}
+    },
+    "basics/escapes": {
+      "args": [],
+      "snprintf": {"returned": 17, "errno": null, "output": "tab\u0009here\u000anew line", "counts": []},
+      "printf": {"returned": 17, "errno": null, "length": 17, "hash": "d77b0a92c5cf244d"},
+      "dprintf": {"returned": 17, "errno": null, "length": 17, "hash": "d77b0a92c5cf244d"}
+    },
+    "basics/truncated": {
+      "args": [{"type": "string"}],
+      "snprintf": {"returned": 16, "errno": null, "output": "truncat", "counts": []},
+      "printf": {"returned": 16, "errno": null, "length": 16, "hash": "4c3b74413910ff36"},
+      "dprintf": {"returned": 16, "errno": null, "length": 16, "hash": "4c3b74413910ff36"}
+    },
+    "basics/buffer-one": {
+      "args": [],
+      "snprintf": {"returned": 3, "errno": null, "output": "", "counts": []},
+      "printf": {"returned": 3, "errno": null, "length": 3, "hash": "e71fa2190541574b"},
+      "dprintf": {"returned": 3, "errno": null, "length": 3, "hash": "e71fa2190541574b"}
+    },
+    "basics/buffer-zero": {
+      "args": [{"type": "int", "value": "12"}],
+      "snprintf": {"returned": 9, "errno": null, "output": "", "counts": []},
+      "printf": {"returned": 9, "errno": null, "length": 9, "hash": "70b0cf80872b52eb"},
+      "dprintf": {"returned": 9, "errno": null, "length": 9, "hash": "70b0cf80872b52eb"}
+    },
+    "signed/int-zero": {
+      "args": [{"type": "int", "value": "0"}],
+      "snprintf": {"returned": 3, "errno": null, "output": "[0]", "counts": []},
+      "printf": {"returned": 3, "errno": null, "length": 3, "hash": "dc6eda1a20e45119"},
+      "dprintf": {"returned": 3, "errno": null, "length": 3, "hash": "dc6eda1a20e45119"}
+    },
+    "signed/int-negative": {
+      "args": [{"type": "int", "value": "-42"}],
+      "snprintf": {"returned": 5, "errno": null, "output": "[-42]", "counts": []},
+      "printf": {"returned": 5, "errno": null, "length": 5, "hash": "a9d7998f7a2db42a"},
+      "dprintf": {"returned": 5, "errno": null, "length": 5, "hash": "a9d7998f7a2db42a"}
+    },
+    "signed/int-max": {
+      "args": [{"type": "int", "value": "2147483647"}],
+      "snprintf": {"returned": 12, "errno": null, "output": "[2147483647]", "counts": []},
+      "printf": {"returned": 12, "errno": null, "length": 12, "hash": "92f4e4496da16ced"},
+      "dprintf": {"returned": 12, "errno": null, "length": 12, "hash": "92f4e4496da16ced"}
+    },
+    "signed/int-min": {
+      "args": [{"type": "int", "value": "-2147483648"}],
+      "snprintf": {"returned": 13, "errno": null, "output": "[-2147483648]", "counts": []},
+      "printf": {"returned": 13, "errno": null, "length": 13, "hash": "998a6f7fc8f7db3b"},
+      "dprintf": {"returned": 13, "errno": null, "length": 13, "hash": "998a6f7fc8f7db3b"}
+    },
+    "signed/int-min-precision": {
+      "args": [{"type": "int", "value": "-2147483648"}],
+      "snprintf": {"returned": 15, "errno": null, "output": "[-002147483648]", "counts": []},
+      "printf": {"returned": 15, "errno": null, "length": 15, "hash": "fda6a2920e387063"},
+      "dprintf": {"returned": 15, "errno": null, "length": 15, "hash": "fda6a2920e387063"}
+    },
+    "signed/plus-zero": {
+      "args": [{"type": "int", "value": "0"}],
+      "snprintf": {"returned": 4, "errno": null, "output": "[+0]", "counts": []},
+      "printf": {"returned": 4, "errno": null, "length": 4, "hash": "b3283d6607dec15c"},
+      "dprintf": {"returned": 4, "errno": null, "length": 4, "hash": "b3283d6607dec15c"}
+    },
+    "signed/space": {
+      "args": [{"type": "int", "value": "42"}],
+      "snprintf": {"returned": 5, "errno": null, "output": "[ 42]", "counts": []},
+      "printf": {"returned": 5, "errno": null, "length": 5, "hash": "ca9bf7aa54e38f2b"},
+      "dprintf": {"returned": 5, "errno": null, "length": 5, "hash": "ca9bf7aa54e38f2b"}
+    },
+    "signed/plus-beats-space": {
+      "args": [{"type": "int", "value": "42"}],
+      "snprintf": {"returned": 5, "errno": null, "output": "[+42]", "counts": []},
+      "printf": {"returned": 5, "errno": null, "length": 5, "hash": "6edf395f733673a8"},
+      "dprintf": {"returned": 5, "errno": null, "length": 5, "hash": "6edf395f733673a8"}
+    },
+    "signed/width": {
+      "args": [{"type": "int", "value": "-42"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "[   -42]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "f84bea49c7f65cb6"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "f84bea49c7f65cb6"}
+    },
+    "signed/left": {
+      "args": [{"type": "int", "value": "-42"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "[-42   ]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "9507ca5341971984"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "9507ca5341971984"}
+    },
+    "signed/zero-pad": {
+      "args": [{"type": "int", "value": "-42"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "[-00042]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "73a730ee2e58ec84"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "73a730ee2e58ec84"}
+    },
+    "signed/precision": {
+      "args": [{"type": "int", "value": "7"}],
+      "snprintf": {"returned": 6, "errno": null, "output": "[0007]", "counts": []},
+      "printf": {"returned": 6, "errno": null, "length": 6, "hash": "c7e7e2dbcc418652"},
+      "dprintf": {"returned": 6, "errno": null, "length": 6, "hash": "c7e7e2dbcc418652"}
+    },
+    "signed/precision-zero-value": {
+      "args": [{"type": "int", "value": "0"}],
+      "snprintf": {"returned": 2, "errno": null, "output": "[]", "counts": []},
+      "printf": {"returned": 2, "errno": null, "length": 2, "hash": "09612b07b5ecb5a5"},
+      "dprintf": {"returned": 2, "errno": null, "length": 2, "hash": "09612b07b5ecb5a5"}
+    },
+    "signed/precision-zero-width": {
+      "args": [{"type": "int", "value": "0"}],
+      "snprintf": {"returned": 6, "errno": null, "output": "[    ]", "counts": []},
+      "printf": {"returned": 6, "errno": null, "length": 6, "hash": "07c3c608b5f44b85"},
+      "dprintf": {"returned": 6, "errno": null, "length": 6, "hash": "07c3c608b5f44b85"}
+    },
+    "signed/precision-zero-plus": {
+      "args": [{"type": "int", "value": "0"}],
+      "snprintf": {"returned": 3, "errno": null, "output": "[+]", "counts": []},
+      "printf": {"returned": 3, "errno": null, "length": 3, "hash": "dc86da1a20f8e2fa"},
+      "dprintf": {"returned": 3, "errno": null, "length": 3, "hash": "dc86da1a20f8e2fa"}
+    },
+    "signed/precision-cancels-zero": {
+      "args": [{"type": "int", "value": "-5"}],
+      "snprintf": {"returned": 10, "errno": null, "output": "[    -005]", "counts": []},
+      "printf": {"returned": 10, "errno": null, "length": 10, "hash": "d94187e750871cdf"},
+      "dprintf": {"returned": 10, "errno": null, "length": 10, "hash": "d94187e750871cdf"}
+    },
+    "signed/minus-cancels-zero": {
+      "args": [{"type": "int", "value": "5"}],
+      "snprintf": {"returned": 10, "errno": null, "output": "[5       ]", "counts": []},
+      "printf": {"returned": 10, "errno": null, "length": 10, "hash": "34c268d189be2fb6"},
+      "dprintf": {"returned": 10, "errno": null, "length": 10, "hash": "34c268d189be2fb6"}
+    },
+    "signed/hash-ignored": {
+      "args": [{"type": "int", "value": "5"}],
+      "snprintf": {"returned": 3, "errno": null, "output": "[5]", "counts": []},
+      "printf": {"returned": 3, "errno": null, "length": 3, "hash": "dc7fd61a20f2bd80"},
+      "dprintf": {"returned": 3, "errno": null, "length": 3, "hash": "dc7fd61a20f2bd80"}
+    },
+    "lengths/hh-truncates": {
+      "args": [{"type": "int", "value": "300"}],
+      "snprintf": {"returned": 4, "errno": null, "output": "[44]", "counts": []},
+      "printf": {"returned": 4, "errno": null, "length": 4, "hash": "985fc665f87954c5"},
+      "dprintf": {"returned": 4, "errno": null, "length": 4, "hash": "985fc665f87954c5"}
+    },
+    "lengths/hh-wraps": {
+      "args": [{"type": "int", "value": "128"}],
+      "snprintf": {"returned": 6, "errno": null, "output": "[-128]", "counts": []},
+      "printf": {"returned": 6, "errno": null, "length": 6, "hash": "0a382be789c8b7a1"},
+      "dprintf": {"returned": 6, "errno": null, "length": 6, "hash": "0a382be789c8b7a1"}
+    },
+    "lengths/hhu": {
+      "args": [{"type": "int", "value": "-1"}],
+      "snprintf": {"returned": 5, "errno": null, "output": "[255]", "counts": []},
+      "printf": {"returned": 5, "errno": null, "length": 5, "hash": "98ecc01299e0c221"},
+      "dprintf": {"returned": 5, "errno": null, "length": 5, "hash": "98ecc01299e0c221"}
+    },
+    "lengths/h-truncates": {
+      "args": [{"type": "int", "value": "70000"}],
+      "snprintf": {"returned": 6, "errno": null, "output": "[4464]", "counts": []},
+      "printf": {"returned": 6, "errno": null, "length": 6, "hash": "775fac9bc071b9b7"},
+      "dprintf": {"returned": 6, "errno": null, "length": 6, "hash": "775fac9bc071b9b7"}
+    },
+    "lengths/hu": {
+      "args": [{"type": "int", "value": "-1"}],
+      "snprintf": {"returned": 7, "errno": null, "output": "[65535]", "counts": []},
+      "printf": {"returned": 7, "errno": null, "length": 7, "hash": "454410e1ff00b42d"},
+      "dprintf": {"returned": 7, "errno": null, "length": 7, "hash": "454410e1ff00b42d"}
+    },
+    "lengths/hhx": {
+      "args": [{"type": "int", "value": "511"}],
+      "snprintf": {"returned": 4, "errno": null, "output": "[ff]", "counts": []},
+      "printf": {"returned": 4, "errno": null, "length": 4, "hash": "3c92046777a23f31"},
+      "dprintf": {"returned": 4, "errno": null, "length": 4, "hash": "3c92046777a23f31"}
+    },
+    "lengths/long-small": {
+      "args": [{"type": "long", "value": "-42"}],
+      "snprintf": {"returned": 5, "errno": null, "output": "[-42]", "counts": []},
+      "printf": {"returned": 5, "errno": null, "length": 5, "hash": "a9d7998f7a2db42a"},
+      "dprintf": {"returned": 5, "errno": null, "length": 5, "hash": "a9d7998f7a2db42a"}
+    },
+    "lengths/long-max": {
+      "args": [{"type": "long", "value": "9223372036854775807"}],
+      "snprintf": {"returned": 21, "errno": null, "output": "[9223372036854775807]", "counts": []},
+      "printf": {"returned": 21, "errno": null, "length": 21, "hash": "8a332be5af4d6ad1"},
+      "dprintf": {"returned": 21, "errno": null, "length": 21, "hash": "8a332be5af4d6ad1"}
+    },
+    "lengths/unsigned-long-max": {
+      "args": [{"type": "unsigned long", "value": "18446744073709551615"}],
+      "snprintf": {"returned": 22, "errno": null, "output": "[18446744073709551615]", "counts": []},
+      "printf": {"returned": 22, "errno": null, "length": 22, "hash": "4e12df7a9f1eaeca"},
+      "dprintf": {"returned": 22, "errno": null, "length": 22, "hash": "4e12df7a9f1eaeca"}
+    },
+    "lengths/long-long-min": {
+      "args": [{"type": "long long", "value": "-9223372036854775808"}],
+      "snprintf": {"returned": 22, "errno": null, "output": "[-9223372036854775808]", "counts": []},
+      "printf": {"returned": 22, "errno": null, "length": 22, "hash": "517bad8ff097d0ad"},
+      "dprintf": {"returned": 22, "errno": null, "length": 22, "hash": "517bad8ff097d0ad"}
+    },
+    "lengths/long-long-max": {
+      "args": [{"type": "unsigned long long", "value": "18446744073709551615"}],
+      "snprintf": {"returned": 22, "errno": null, "output": "[18446744073709551615]", "counts": []},
+      "printf": {"returned": 22, "errno": null, "length": 22, "hash": "4e12df7a9f1eaeca"},
+      "dprintf": {"returned": 22, "errno": null, "length": 22, "hash": "4e12df7a9f1eaeca"}
+    },
+    "lengths/long-long-hex": {
+      "args": [{"type": "unsigned long long", "value": "16045690984503111693"}],
+      "snprintf": {"returned": 18, "errno": null, "output": "[deadbeefcafef00d]", "counts": []},
+      "printf": {"returned": 18, "errno": null, "length": 18, "hash": "14c61973a6a8606c"},
+      "dprintf": {"returned": 18, "errno": null, "length": 18, "hash": "14c61973a6a8606c"}
+    },
+    "lengths/intmax": {
+      "args": [{"type": "intmax_t", "value": "-9223372036854775808"}],
+      "snprintf": {"returned": 22, "errno": null, "output": "[-9223372036854775808]", "counts": []},
+      "printf": {"returned": 22, "errno": null, "length": 22, "hash": "517bad8ff097d0ad"},
+      "dprintf": {"returned": 22, "errno": null, "length": 22, "hash": "517bad8ff097d0ad"}
+    },
+    "lengths/uintmax": {
+      "args": [{"type": "uintmax_t", "value": "18446744073709551615"}],
+      "snprintf": {"returned": 22, "errno": null, "output": "[18446744073709551615]", "counts": []},
+      "printf": {"returned": 22, "errno": null, "length": 22, "hash": "4e12df7a9f1eaeca"},
+      "dprintf": {"returned": 22, "errno": null, "length": 22, "hash": "4e12df7a9f1eaeca"}
+    },
+    "lengths/size": {
+      "args": [{"type": "size_t", "value": "42"}],
+      "snprintf": {"returned": 4, "errno": null, "output": "[42]", "counts": []},
+      "printf": {"returned": 4, "errno": null, "length": 4, "hash": "984b8265f868382f"},
+      "dprintf": {"returned": 4, "errno": null, "length": 4, "hash": "984b8265f868382f"}
+    },
+    "lengths/size-max": {
+      "args": [{"type": "size_t", "value": "18446744073709551615"}],
+      "snprintf": {"returned": 22, "errno": null, "output": "[18446744073709551615]", "counts": []},
+      "printf": {"returned": 22, "errno": null, "length": 22, "hash": "4e12df7a9f1eaeca"},
+      "dprintf": {"returned": 22, "errno": null, "length": 22, "hash": "4e12df7a9f1eaeca"}
+    },
+    "lengths/size-signed": {
+      "args": [{"type": "size_t", "value": "18446744073709551615"}],
+      "snprintf": {"returned": 4, "errno": null, "output": "[-1]", "counts": []},
+      "printf": {"returned": 4, "errno": null, "length": 4, "hash": "e5d7f36624377623"},
+      "dprintf": {"returned": 4, "errno": null, "length": 4, "hash": "e5d7f36624377623"}
+    },
+    "lengths/ptrdiff": {
+      "args": [{"type": "ptrdiff_t", "value": "-5"}],
+      "snprintf": {"returned": 4, "errno": null, "output": "[-5]", "counts": []},
+      "printf": {"returned": 4, "errno": null, "length": 4, "hash": "e5c9f366242b38c7"},
+      "dprintf": {"returned": 4, "errno": null, "length": 4, "hash": "e5c9f366242b38c7"}
+    },
+    "lengths/ptrdiff-hex": {
+      "args": [{"type": "ptrdiff_t", "value": "-1"}],
+      "snprintf": {"returned": 18, "errno": null, "output": "[ffffffffffffffff]", "counts": []},
+      "printf": {"returned": 18, "errno": null, "length": 18, "hash": "36167ab38c328b45"},
+      "dprintf": {"returned": 18, "errno": null, "length": 18, "hash": "36167ab38c328b45"}
+    },
+    "lengths/big-l-integer": {
+      "args": [{"type": "long long", "value": "1099511627776"}],
+      "snprintf": {"returned": 15, "errno": null, "output": "[1099511627776]", "counts": []},
+      "printf": {"returned": 15, "errno": null, "length": 15, "hash": "b1c3638566d77e48"},
+      "dprintf": {"returned": 15, "errno": null, "length": 15, "hash": "b1c3638566d77e48"}
+    },
+    "lengths/q-integer": {
+      "args": [{"type": "long long", "value": "255"}],
+      "snprintf": {"returned": 4, "errno": null, "output": "[ff]", "counts": []},
+      "printf": {"returned": 4, "errno": null, "length": 4, "hash": "3c92046777a23f31"},
+      "dprintf": {"returned": 4, "errno": null, "length": 4, "hash": "3c92046777a23f31"}
+    },
+    "lengths/w8": {
+      "args": [{"type": "int", "value": "300"}],
+      "snprintf": {"returned": 4, "errno": null, "output": "[44]", "counts": []},
+      "printf": {"returned": 4, "errno": null, "length": 4, "hash": "985fc665f87954c5"},
+      "dprintf": {"returned": 4, "errno": null, "length": 4, "hash": "985fc665f87954c5"}
+    },
+    "lengths/w16": {
+      "args": [{"type": "int", "value": "70000"}],
+      "snprintf": {"returned": 6, "errno": null, "output": "[4464]", "counts": []},
+      "printf": {"returned": 6, "errno": null, "length": 6, "hash": "775fac9bc071b9b7"},
+      "dprintf": {"returned": 6, "errno": null, "length": 6, "hash": "775fac9bc071b9b7"}
+    },
+    "lengths/w32": {
+      "args": [{"type": "int", "value": "-1"}],
+      "snprintf": {"returned": 4, "errno": null, "output": "[-1]", "counts": []},
+      "printf": {"returned": 4, "errno": null, "length": 4, "hash": "e5d7f36624377623"},
+      "dprintf": {"returned": 4, "errno": null, "length": 4, "hash": "e5d7f36624377623"}
+    },
+    "lengths/w64": {
+      "args": [{"type": "long long", "value": "-1"}],
+      "snprintf": {"returned": 18, "errno": null, "output": "[ffffffffffffffff]", "counts": []},
+      "printf": {"returned": 18, "errno": null, "length": 18, "hash": "36167ab38c328b45"},
+      "dprintf": {"returned": 18, "errno": null, "length": 18, "hash": "36167ab38c328b45"}
+    },
+    "lengths/wf8": {
+      "args": [{"type": "int", "value": "300"}],
+      "snprintf": {"returned": 4, "errno": null, "output": "[44]", "counts": []},
+      "printf": {"returned": 4, "errno": null, "length": 4, "hash": "985fc665f87954c5"},
+      "dprintf": {"returned": 4, "errno": null, "length": 4, "hash": "985fc665f87954c5"}
+    },
+    "lengths/wf32": {
+      "args": [{"type": "int_fast32_t", "value": "-7"}],
+      "snprintf": {"returned": 4, "errno": null, "output": "[-7]", "counts": []},
+      "printf": {"returned": 4, "errno": null, "length": 4, "hash": "e5d137662431cb01"},
+      "dprintf": {"returned": 4, "errno": null, "length": 4, "hash": "e5d137662431cb01"}
+    },
+    "bases/unsigned-max": {
+      "args": [{"type": "unsigned", "value": "4294967295"}],
+      "snprintf": {"returned": 12, "errno": null, "output": "[4294967295]", "counts": []},
+      "printf": {"returned": 12, "errno": null, "length": 12, "hash": "888e2f1cc44373e4"},
+      "dprintf": {"returned": 12, "errno": null, "length": 12, "hash": "888e2f1cc44373e4"}
+    },
+    "bases/unsigned-of-negative": {
+      "args": [{"type": "int", "value": "-1"}],
+      "snprintf": {"returned": 12, "errno": null, "output": "[4294967295]", "counts": []},
+      "printf": {"returned": 12, "errno": null, "length": 12, "hash": "888e2f1cc44373e4"},
+      "dprintf": {"returned": 12, "errno": null, "length": 12, "hash": "888e2f1cc44373e4"}
+    },
+    "bases/unsigned-sign-ignored": {
+      "args": [{"type": "unsigned", "value": "5"}, {"type": "unsigned", "value": "5"}],
+      "snprintf": {"returned": 5, "errno": null, "output": "[5|5]", "counts": []},
+      "printf": {"returned": 5, "errno": null, "length": 5, "hash": "65a1614ca207f13d"},
+      "dprintf": {"returned": 5, "errno": null, "length": 5, "hash": "65a1614ca207f13d"}
+    },
+    "bases/octal": {
+      "args": [{"type": "unsigned", "value": "8"}],
+      "snprintf": {"returned": 4, "errno": null, "output": "[10]", "counts": []},
+      "printf": {"returned": 4, "errno": null, "length": 4, "hash": "7ec30b65ea13228a"},
+      "dprintf": {"returned": 4, "errno": null, "length": 4, "hash": "7ec30b65ea13228a"}
+    },
+    "bases/octal-alt": {
+      "args": [{"type": "unsigned", "value": "8"}],
+      "snprintf": {"returned": 5, "errno": null, "output": "[010]", "counts": []},
+      "printf": {"returned": 5, "errno": null, "length": 5, "hash": "e0ab48246cb947de"},
+      "dprintf": {"returned": 5, "errno": null, "length": 5, "hash": "e0ab48246cb947de"}
+    },
+    "bases/octal-alt-zero": {
+      "args": [{"type": "unsigned", "value": "0"}],
+      "snprintf": {"returned": 3, "errno": null, "output": "[0]", "counts": []},
+      "printf": {"returned": 3, "errno": null, "length": 3, "hash": "dc6eda1a20e45119"},
+      "dprintf": {"returned": 3, "errno": null, "length": 3, "hash": "dc6eda1a20e45119"}
+    },
+    "bases/octal-alt-precision-zero": {
+      "args": [{"type": "unsigned", "value": "0"}],
+      "snprintf": {"returned": 3, "errno": null, "output": "[0]", "counts": []},
+      "printf": {"returned": 3, "errno": null, "length": 3, "hash": "dc6eda1a20e45119"},
+      "dprintf": {"returned": 3, "errno": null, "length": 3, "hash": "dc6eda1a20e45119"}
+    },
+    "bases/octal-precision-zero": {
+      "args": [{"type": "unsigned", "value": "0"}],
+      "snprintf": {"returned": 2, "errno": null, "output": "[]", "counts": []},
+      "printf": {"returned": 2, "errno": null, "length": 2, "hash": "09612b07b5ecb5a5"},
+      "dprintf": {"returned": 2, "errno": null, "length": 2, "hash": "09612b07b5ecb5a5"}
+    },
+    "bases/octal-alt-precision": {
+      "args": [{"type": "unsigned", "value": "64"}],
+      "snprintf": {"returned": 6, "errno": null, "output": "[0100]", "counts": []},
+      "printf": {"returned": 6, "errno": null, "length": 6, "hash": "7cb654e4bf2966e8"},
+      "dprintf": {"returned": 6, "errno": null, "length": 6, "hash": "7cb654e4bf2966e8"}
+    },
+    "bases/octal-max": {
+      "args": [{"type": "unsigned", "value": "4294967295"}],
+      "snprintf": {"returned": 13, "errno": null, "output": "[37777777777]", "counts": []},
+      "printf": {"returned": 13, "errno": null, "length": 13, "hash": "59afe6e882a538b4"},
+      "dprintf": {"returned": 13, "errno": null, "length": 13, "hash": "59afe6e882a538b4"}
+    },
+    "bases/hex": {
+      "args": [{"type": "unsigned", "value": "48879"}, {"type": "unsigned", "value": "48879"}],
+      "snprintf": {"returned": 11, "errno": null, "output": "[beef|BEEF]", "counts": []},
+      "printf": {"returned": 11, "errno": null, "length": 11, "hash": "f90a3f77c1459c6d"},
+      "dprintf": {"returned": 11, "errno": null, "length": 11, "hash": "f90a3f77c1459c6d"}
+    },
+    "bases/hex-alt": {
+      "args": [{"type": "unsigned", "value": "255"}, {"type": "unsigned", "value": "255"}],
+      "snprintf": {"returned": 11, "errno": null, "output": "[0xff|0XFF]", "counts": []},
+      "printf": {"returned": 11, "errno": null, "length": 11, "hash": "7576ed3c5d3e0595"},
+      "dprintf": {"returned": 11, "errno": null, "length": 11, "hash": "7576ed3c5d3e0595"}
+    },
+    "bases/hex-alt-zero": {
+      "args": [{"type": "unsigned", "value": "0"}],
+      "snprintf": {"returned": 3, "errno": null, "output": "[0]", "counts": []},
+      "printf": {"returned": 3, "errno": null, "length": 3, "hash": "dc6eda1a20e45119"},
+      "dprintf": {"returned": 3, "errno": null, "length": 3, "hash": "dc6eda1a20e45119"}
+    },
+    "bases/hex-alt-precision-zero": {
+      "args": [{"type": "unsigned", "value": "0"}],
+      "snprintf": {"returned": 2, "errno": null, "output": "[]", "counts": []},
+      "printf": {"returned": 2, "errno": null, "length": 2, "hash": "09612b07b5ecb5a5"},
+      "dprintf": {"returned": 2, "errno": null, "length": 2, "hash": "09612b07b5ecb5a5"}
+    },
+    "bases/hex-alt-zero-pad": {
+      "args": [{"type": "unsigned", "value": "255"}],
+      "snprintf": {"returned": 12, "errno": null, "output": "[0x000000ff]", "counts": []},
+      "printf": {"returned": 12, "errno": null, "length": 12, "hash": "5a21f8c668fc5c19"},
+      "dprintf": {"returned": 12, "errno": null, "length": 12, "hash": "5a21f8c668fc5c19"}
+    },
+    "bases/hex-alt-left": {
+      "args": [{"type": "unsigned", "value": "255"}],
+      "snprintf": {"returned": 12, "errno": null, "output": "[0xff      ]", "counts": []},
+      "printf": {"returned": 12, "errno": null, "length": 12, "hash": "7caf270d5e06d119"},
+      "dprintf": {"returned": 12, "errno": null, "length": 12, "hash": "7caf270d5e06d119"}
+    },
+    "bases/hex-alt-precision": {
+      "args": [{"type": "unsigned", "value": "255"}],
+      "snprintf": {"returned": 12, "errno": null, "output": "[    0x00ff]", "counts": []},
+      "printf": {"returned": 12, "errno": null, "length": 12, "hash": "d963baef3159e959"},
+      "dprintf": {"returned": 12, "errno": null, "length": 12, "hash": "d963baef3159e959"}
+    },
+    "bases/binary": {
+      "args": [{"type": "unsigned", "value": "5"}],
+      "snprintf": {"returned": 5, "errno": null, "output": "[101]", "counts": []},
+      "printf": {"returned": 5, "errno": null, "length": 5, "hash": "77f9352cbe045c61"},
+      "dprintf": {"returned": 5, "errno": null, "length": 5, "hash": "77f9352cbe045c61"}
+    },
+    "bases/binary-alt": {
+      "args": [{"type": "unsigned", "value": "5"}, {"type": "unsigned", "value": "5"}],
+      "snprintf": {"returned": 13, "errno": null, "output": "[0b101|0B101]", "counts": []},
+      "printf": {"returned": 13, "errno": null, "length": 13, "hash": "2a77df70bae1511d"},
+      "dprintf": {"returned": 13, "errno": null, "length": 13, "hash": "2a77df70bae1511d"}
+    },
+    "bases/binary-max": {
+      "args": [{"type": "unsigned", "value": "4294967295"}],
+      "snprintf": {"returned": 34, "errno": null, "output": "[11111111111111111111111111111111]", "counts": []},
+      "printf": {"returned": 34, "errno": null, "length": 34, "hash": "ca570f9595730ec5"},
+      "dprintf": {"returned": 34, "errno": null, "length": 34, "hash": "ca570f9595730ec5"}
+    },
+    "bases/binary-zero-pad": {
+      "args": [{"type": "unsigned", "value": "5"}],
+      "snprintf": {"returned": 14, "errno": null, "output": "[0b0000000101]", "counts": []},
+      "printf": {"returned": 14, "errno": null, "length": 14, "hash": "3257edf69554fc83"},
+      "dprintf": {"returned": 14, "errno": null, "length": 14, "hash": "3257edf69554fc83"}
+    },
+    "bases/binary-long-long": {
+      "args": [{"type": "unsigned long long", "value": "18446744073709551615"}],
+      "snprintf": {"returned": 66, "errno": null, "output": "[1111111111111111111111111111111111111111111111111111111111111111]", "counts": []},
+      "printf": {"returned": 66, "errno": null, "length": 66, "hash": "7da1674e47302565"},
+      "dprintf": {"returned": 66, "errno": null, "length": 66, "hash": "7da1674e47302565"}
+    },
+    "stars/star-width": {
+      "args": [{"type": "int", "value": "6"}, {"type": "int", "value": "42"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "[    42]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "995c38a3a5fdf88f"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "995c38a3a5fdf88f"}
+    },
+    "stars/star-negative-width": {
+      "args": [{"type": "int", "value": "-6"}, {"type": "int", "value": "42"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "[42    ]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "011f16d61eb05c2f"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "011f16d61eb05c2f"}
+    },
+    "stars/star-zero-negative": {
+      "args": [{"type": "int", "value": "-6"}, {"type": "int", "value": "42"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "[42    ]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "011f16d61eb05c2f"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "011f16d61eb05c2f"}
+    },
+    "stars/star-precision": {
+      "args": [{"type": "int", "value": "5"}, {"type": "int", "value": "42"}],
+      "snprintf": {"returned": 7, "errno": null, "output": "[00042]", "counts": []},
+      "printf": {"returned": 7, "errno": null, "length": 7, "hash": "f866af7c178e9bcb"},
+      "dprintf": {"returned": 7, "errno": null, "length": 7, "hash": "f866af7c178e9bcb"}
+    },
+    "stars/star-negative-precision": {
+      "args": [{"type": "int", "value": "-1"}, {"type": "int", "value": "42"}],
+      "snprintf": {"returned": 4, "errno": null, "output": "[42]", "counts": []},
+      "printf": {"returned": 4, "errno": null, "length": 4, "hash": "984b8265f868382f"},
+      "dprintf": {"returned": 4, "errno": null, "length": 4, "hash": "984b8265f868382f"}
+    },
+    "stars/star-both": {
+      "args": [{"type": "int", "value": "10"}, {"type": "int", "value": "2"}, {"type": "double", "bits": "400921f9f01b866e"}],
+      "snprintf": {"returned": 12, "errno": null, "output": "[      3.14]", "counts": []},
+      "printf": {"returned": 12, "errno": null, "length": 12, "hash": "65e3d638fdee5475"},
+      "dprintf": {"returned": 12, "errno": null, "length": 12, "hash": "65e3d638fdee5475"}
+    },
+    "stars/star-string": {
+      "args": [{"type": "int", "value": "-8"}, {"type": "int", "value": "3"}, {"type": "string"}],
+      "snprintf": {"returned": 10, "errno": null, "output": "[abc     ]", "counts": []},
+      "printf": {"returned": 10, "errno": null, "length": 10, "hash": "3a29c5c2223b7bb5"},
+      "dprintf": {"returned": 10, "errno": null, "length": 10, "hash": "3a29c5c2223b7bb5"}
+    },
+    "stars/star-zero-width": {
+      "args": [{"type": "int", "value": "0"}, {"type": "int", "value": "42"}],
+      "snprintf": {"returned": 4, "errno": null, "output": "[42]", "counts": []},
+      "printf": {"returned": 4, "errno": null, "length": 4, "hash": "984b8265f868382f"},
+      "dprintf": {"returned": 4, "errno": null, "length": 4, "hash": "984b8265f868382f"}
+    },
+    "stars/star-then-digit": {
+      "args": [{"type": "int", "value": "3"}, {"type": "int", "value": "42"}],
+      "snprintf": {"returned": 6, "errno": null, "output": "[%35d]", "counts": []},
+      "printf": {"returned": 6, "errno": null, "length": 6, "hash": "b38f7f6be780a2f2"},
+      "dprintf": {"returned": 6, "errno": null, "length": 6, "hash": "b38f7f6be780a2f2"}
+    },
+    "flags/all-flags": {
+      "args": [{"type": "int", "value": "5"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "[+5    ]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "c44a9d44c3c5818d"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "c44a9d44c3c5818d"}
+    },
+    "flags/repeated": {
+      "args": [{"type": "int", "value": "5"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "[+5    ]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "c44a9d44c3c5818d"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "c44a9d44c3c5818d"}
+    },
+    "flags/space-zero": {
+      "args": [{"type": "int", "value": "-5"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "[-00005]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "977b94ee42f9e3d7"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "977b94ee42f9e3d7"}
+    },
+    "flags/plus-zero": {
+      "args": [{"type": "int", "value": "7"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "[+00007]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "1a3d941801964163"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "1a3d941801964163"}
+    },
+    "flags/zero-minus": {
+      "args": [{"type": "int", "value": "5"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "[5     ]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "85b97fb25be2767e"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "85b97fb25be2767e"}
+    },
+    "flags/plus-precision": {
+      "args": [{"type": "int", "value": "7"}],
+      "snprintf": {"returned": 6, "errno": null, "output": "[+007]", "counts": []},
+      "printf": {"returned": 6, "errno": null, "length": 6, "hash": "1face80fffd95cdb"},
+      "dprintf": {"returned": 6, "errno": null, "length": 6, "hash": "1face80fffd95cdb"}
+    },
+    "flags/hash-octal-width": {
+      "args": [{"type": "unsigned", "value": "8"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "[   010]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "bf4a81200af06b3a"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "bf4a81200af06b3a"}
+    },
+    "flags/float-zero-precision": {
+      "args": [{"type": "double", "bits": "c014000000000000"}],
+      "snprintf": {"returned": 10, "errno": null, "output": "[-005.000]", "counts": []},
+      "printf": {"returned": 10, "errno": null, "length": 10, "hash": "0fbcf8fbe3154d81"},
+      "dprintf": {"returned": 10, "errno": null, "length": 10, "hash": "0fbcf8fbe3154d81"}
+    },
+    "flags/float-left-zero": {
+      "args": [{"type": "double", "bits": "4014000000000000"}],
+      "snprintf": {"returned": 10, "errno": null, "output": "[5.000   ]", "counts": []},
+      "printf": {"returned": 10, "errno": null, "length": 10, "hash": "bfc95d45858e8744"},
+      "dprintf": {"returned": 10, "errno": null, "length": 10, "hash": "bfc95d45858e8744"}
+    },
+    "flags/quote-flag": {
+      "args": [{"type": "int", "value": "1234567"}],
+      "snprintf": {"returned": 9, "errno": null, "output": "[1234567]", "counts": []},
+      "printf": {"returned": 9, "errno": null, "length": 9, "hash": "b64ebc712ab89a71"},
+      "dprintf": {"returned": 9, "errno": null, "length": 9, "hash": "b64ebc712ab89a71"}
+    },
+    "flags/i18n-integer": {
+      "args": [{"type": "int", "value": "3"}],
+      "snprintf": {"returned": 7, "errno": null, "output": "[    3]", "counts": []},
+      "printf": {"returned": 7, "errno": null, "length": 7, "hash": "24b55ccd2d0c8fe2"},
+      "dprintf": {"returned": 7, "errno": null, "length": 7, "hash": "24b55ccd2d0c8fe2"}
+    },
+    "text/char": {
+      "args": [{"type": "char", "value": "65"}],
+      "snprintf": {"returned": 3, "errno": null, "output": "[A]", "counts": []},
+      "printf": {"returned": 3, "errno": null, "length": 3, "hash": "dd16161a21730134"},
+      "dprintf": {"returned": 3, "errno": null, "length": 3, "hash": "dd16161a21730134"}
+    },
+    "text/char-nul": {
+      "args": [{"type": "char", "value": "0"}],
+      "snprintf": {"returned": 3, "errno": null, "output": "[\u0000]", "counts": []},
+      "printf": {"returned": 3, "errno": null, "length": 3, "hash": "dc391a1a20b72e69"},
+      "dprintf": {"returned": 3, "errno": null, "length": 3, "hash": "dc391a1a20b72e69"}
+    },
+    "text/char-width": {
+      "args": [{"type": "char", "value": "120"}, {"type": "char", "value": "121"}],
+      "snprintf": {"returned": 13, "errno": null, "output": "[    x|y    ]", "counts": []},
+      "printf": {"returned": 13, "errno": null, "length": 13, "hash": "849c8f7d9c1e50e8"},
+      "dprintf": {"returned": 13, "errno": null, "length": 13, "hash": "849c8f7d9c1e50e8"}
+    },
+    "text/char-zero-flag": {
+      "args": [{"type": "char", "value": "122"}],
+      "snprintf": {"returned": 7, "errno": null, "output": "[    z]", "counts": []},
+      "printf": {"returned": 7, "errno": null, "length": 7, "hash": "257058cd2dab7c47"},
+      "dprintf": {"returned": 7, "errno": null, "length": 7, "hash": "257058cd2dab7c47"}
+    },
+    "text/char-wraps": {
+      "args": [{"type": "int", "value": "321"}],
+      "snprintf": {"returned": 3, "errno": null, "output": "[A]", "counts": []},
+      "printf": {"returned": 3, "errno": null, "length": 3, "hash": "dd16161a21730134"},
+      "dprintf": {"returned": 3, "errno": null, "length": 3, "hash": "dd16161a21730134"}
+    },
+    "text/char-precision": {
+      "args": [{"type": "char", "value": "112"}],
+      "snprintf": {"returned": 3, "errno": null, "output": "[p]", "counts": []},
+      "printf": {"returned": 3, "errno": null, "length": 3, "hash": "dd48da1a219df4d9"},
+      "dprintf": {"returned": 3, "errno": null, "length": 3, "hash": "dd48da1a219df4d9"}
+    },
+    "text/string": {
+      "args": [{"type": "string"}],
+      "snprintf": {"returned": 7, "errno": null, "output": "[hello]", "counts": []},
+      "printf": {"returned": 7, "errno": null, "length": 7, "hash": "a91c347dbc98cc9d"},
+      "dprintf": {"returned": 7, "errno": null, "length": 7, "hash": "a91c347dbc98cc9d"}
+    },
+    "text/string-width": {
+      "args": [{"type": "string"}, {"type": "string"}],
+      "snprintf": {"returned": 23, "errno": null, "output": "[     right|left      ]", "counts": []},
+      "printf": {"returned": 23, "errno": null, "length": 23, "hash": "69a5955c4b6a8a24"},
+      "dprintf": {"returned": 23, "errno": null, "length": 23, "hash": "69a5955c4b6a8a24"}
+    },
+    "text/string-precision": {
+      "args": [{"type": "string"}],
+      "snprintf": {"returned": 4, "errno": null, "output": "[he]", "counts": []},
+      "printf": {"returned": 4, "errno": null, "length": 4, "hash": "e5f066674690683c"},
+      "dprintf": {"returned": 4, "errno": null, "length": 4, "hash": "e5f066674690683c"}
+    },
+    "text/string-precision-zero": {
+      "args": [{"type": "string"}],
+      "snprintf": {"returned": 2, "errno": null, "output": "[]", "counts": []},
+      "printf": {"returned": 2, "errno": null, "length": 2, "hash": "09612b07b5ecb5a5"},
+      "dprintf": {"returned": 2, "errno": null, "length": 2, "hash": "09612b07b5ecb5a5"}
+    },
+    "text/string-width-precision": {
+      "args": [{"type": "string"}],
+      "snprintf": {"returned": 10, "errno": null, "output": "[     abc]", "counts": []},
+      "printf": {"returned": 10, "errno": null, "length": 10, "hash": "397627f4d924f115"},
+      "dprintf": {"returned": 10, "errno": null, "length": 10, "hash": "397627f4d924f115"}
+    },
+    "text/string-zero-flag": {
+      "args": [{"type": "string"}],
+      "snprintf": {"returned": 7, "errno": null, "output": "[   ab]", "counts": []},
+      "printf": {"returned": 7, "errno": null, "length": 7, "hash": "041a81cbf8e51fa0"},
+      "dprintf": {"returned": 7, "errno": null, "length": 7, "hash": "041a81cbf8e51fa0"}
+    },
+    "text/string-empty": {
+      "args": [{"type": "string"}],
+      "snprintf": {"returned": 2, "errno": null, "output": "[]", "counts": []},
+      "printf": {"returned": 2, "errno": null, "length": 2, "hash": "09612b07b5ecb5a5"},
+      "dprintf": {"returned": 2, "errno": null, "length": 2, "hash": "09612b07b5ecb5a5"}
+    },
+    "text/string-null": {
+      "args": [{"type": "string"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "[(null)]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "0b1e5df263d5a175"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "0b1e5df263d5a175"}
+    },
+    "text/string-null-short": {
+      "args": [{"type": "string"}],
+      "snprintf": {"returned": 2, "errno": null, "output": "[]", "counts": []},
+      "printf": {"returned": 2, "errno": null, "length": 2, "hash": "09612b07b5ecb5a5"},
+      "dprintf": {"returned": 2, "errno": null, "length": 2, "hash": "09612b07b5ecb5a5"}
+    },
+    "text/string-null-six": {
+      "args": [{"type": "string"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "[(null)]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "0b1e5df263d5a175"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "0b1e5df263d5a175"}
+    },
+    "text/string-null-width": {
+      "args": [{"type": "string"}],
+      "snprintf": {"returned": 11, "errno": null, "output": "[(null)   ]", "counts": []},
+      "printf": {"returned": 11, "errno": null, "length": 11, "hash": "ca954cdef3184f29"},
+      "dprintf": {"returned": 11, "errno": null, "length": 11, "hash": "ca954cdef3184f29"}
+    },
+    "text/string-unterminated": {
+      "args": [{"type": "bytes"}],
+      "snprintf": {"returned": 5, "errno": null, "output": "[abc]", "counts": []},
+      "printf": {"returned": 5, "errno": null, "length": 5, "hash": "3cd579c94152ba29"},
+      "dprintf": {"returned": 5, "errno": null, "length": 5, "hash": "3cd579c94152ba29"}
+    },
+    "wide/wide-char": {
+      "args": [{"type": "wint_t", "value": "65"}],
+      "snprintf": {"returned": 3, "errno": null, "output": "[A]", "counts": []},
+      "printf": {"returned": 3, "errno": null, "length": 3, "hash": "dd16161a21730134"},
+      "dprintf": {"returned": 3, "errno": null, "length": 3, "hash": "dd16161a21730134"}
+    },
+    "wide/wide-char-nul": {
+      "args": [{"type": "wint_t", "value": "0"}],
+      "snprintf": {"returned": 3, "errno": null, "output": "[\u0000]", "counts": []},
+      "printf": {"returned": 3, "errno": null, "length": 3, "hash": "dc391a1a20b72e69"},
+      "dprintf": {"returned": 3, "errno": null, "length": 3, "hash": "dc391a1a20b72e69"}
+    },
+    "wide/wide-char-upper": {
+      "args": [{"type": "wint_t", "value": "122"}],
+      "snprintf": {"returned": 5, "errno": null, "output": "[z  ]", "counts": []},
+      "printf": {"returned": 5, "errno": null, "length": 5, "hash": "f75190e5abd5c9a7"},
+      "dprintf": {"returned": 5, "errno": null, "length": 5, "hash": "f75190e5abd5c9a7"}
+    },
+    "wide/wide-string": {
+      "args": [{"type": "wstring"}],
+      "snprintf": {"returned": 6, "errno": null, "output": "[wide]", "counts": []},
+      "printf": {"returned": 6, "errno": null, "length": 6, "hash": "3c647bbb56a4d090"},
+      "dprintf": {"returned": 6, "errno": null, "length": 6, "hash": "3c647bbb56a4d090"}
+    },
+    "wide/wide-string-upper": {
+      "args": [{"type": "wstring"}],
+      "snprintf": {"returned": 7, "errno": null, "output": "[   ab]", "counts": []},
+      "printf": {"returned": 7, "errno": null, "length": 7, "hash": "041a81cbf8e51fa0"},
+      "dprintf": {"returned": 7, "errno": null, "length": 7, "hash": "041a81cbf8e51fa0"}
+    },
+    "wide/wide-precision": {
+      "args": [{"type": "wstring"}],
+      "snprintf": {"returned": 4, "errno": null, "output": "[ab]", "counts": []},
+      "printf": {"returned": 4, "errno": null, "length": 4, "hash": "34d01767737f5fec"},
+      "dprintf": {"returned": 4, "errno": null, "length": 4, "hash": "34d01767737f5fec"}
+    },
+    "wide/wide-not-ascii": {
+      "args": [{"type": "wint_t", "value": "233"}],
+      "snprintf": {"returned": -1, "errno": "EILSEQ", "output": "[", "counts": []},
+      "printf": {"returned": -1, "errno": "EILSEQ", "length": 0, "hash": "cbf29ce484222325"},
+      "dprintf": {"returned": -1, "errno": "EILSEQ", "length": 0, "hash": "cbf29ce484222325"}
+    },
+    "wide/wide-string-not-ascii": {
+      "args": [{"type": "wstring"}],
+      "snprintf": {"returned": -1, "errno": "EILSEQ", "output": "[", "counts": []},
+      "printf": {"returned": -1, "errno": "EILSEQ", "length": 0, "hash": "cbf29ce484222325"},
+      "dprintf": {"returned": -1, "errno": "EILSEQ", "length": 0, "hash": "cbf29ce484222325"}
+    },
+    "wide/wide-stops-at-precision": {
+      "args": [{"type": "wstring"}],
+      "snprintf": {"returned": 5, "errno": null, "output": "[caf]", "counts": []},
+      "printf": {"returned": 5, "errno": null, "length": 5, "hash": "e1f24eb885621bdf"},
+      "dprintf": {"returned": 5, "errno": null, "length": 5, "hash": "e1f24eb885621bdf"}
+    },
+    "wide/wide-null": {
+      "args": [{"type": "wstring"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "[(null)]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "0b1e5df263d5a175"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "0b1e5df263d5a175"}
+    },
+    "pointers/pointer-null": {
+      "args": [{"type": "pointer", "value": "0x0"}],
+      "snprintf": {"returned": 7, "errno": null, "output": "[(nil)]", "counts": []},
+      "printf": {"returned": 7, "errno": null, "length": 7, "hash": "5fb7a614649ef843"},
+      "dprintf": {"returned": 7, "errno": null, "length": 7, "hash": "5fb7a614649ef843"}
+    },
+    "pointers/pointer": {
+      "args": [{"type": "pointer", "value": "0x1234"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "[0x1234]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "0369cc29f371d871"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "0369cc29f371d871"}
+    },
+    "pointers/pointer-width": {
+      "args": [{"type": "pointer", "value": "0x1234"}, {"type": "pointer", "value": "0x1234"}],
+      "snprintf": {"returned": 27, "errno": null, "output": "[      0x1234|0x1234      ]", "counts": []},
+      "printf": {"returned": 27, "errno": null, "length": 27, "hash": "c7a023a8bcf781bd"},
+      "dprintf": {"returned": 27, "errno": null, "length": 27, "hash": "c7a023a8bcf781bd"}
+    },
+    "pointers/pointer-zero-pad": {
+      "args": [{"type": "pointer", "value": "0x1234"}],
+      "snprintf": {"returned": 14, "errno": null, "output": "[0x0000001234]", "counts": []},
+      "printf": {"returned": 14, "errno": null, "length": 14, "hash": "45c97cb2f1b37741"},
+      "dprintf": {"returned": 14, "errno": null, "length": 14, "hash": "45c97cb2f1b37741"}
+    },
+    "pointers/pointer-precision": {
+      "args": [{"type": "pointer", "value": "0x1234"}],
+      "snprintf": {"returned": 12, "errno": null, "output": "[0x00001234]", "counts": []},
+      "printf": {"returned": 12, "errno": null, "length": 12, "hash": "68a12e0e7ae78f91"},
+      "dprintf": {"returned": 12, "errno": null, "length": 12, "hash": "68a12e0e7ae78f91"}
+    },
+    "pointers/pointer-plus": {
+      "args": [{"type": "pointer", "value": "0xbeef"}, {"type": "pointer", "value": "0xbeef"}],
+      "snprintf": {"returned": 17, "errno": null, "output": "[+0xbeef| 0xbeef]", "counts": []},
+      "printf": {"returned": 17, "errno": null, "length": 17, "hash": "e461fc02749a919a"},
+      "dprintf": {"returned": 17, "errno": null, "length": 17, "hash": "e461fc02749a919a"}
+    },
+    "pointers/pointer-null-width": {
+      "args": [{"type": "pointer", "value": "0x0"}],
+      "snprintf": {"returned": 10, "errno": null, "output": "[   (nil)]", "counts": []},
+      "printf": {"returned": 10, "errno": null, "length": 10, "hash": "e7e20ae7258d419f"},
+      "dprintf": {"returned": 10, "errno": null, "length": 10, "hash": "e7e20ae7258d419f"}
+    },
+    "pointers/pointer-null-precision": {
+      "args": [{"type": "pointer", "value": "0x0"}, {"type": "pointer", "value": "0x0"}],
+      "snprintf": {"returned": 16, "errno": null, "output": "[(nil)|   (nil)]", "counts": []},
+      "printf": {"returned": 16, "errno": null, "length": 16, "hash": "a5012523affe56c5"},
+      "dprintf": {"returned": 16, "errno": null, "length": 16, "hash": "a5012523affe56c5"}
+    },
+    "pointers/pointer-64-bit": {
+      "args": [{"type": "pointer", "value": "0x7ffe12345678"}],
+      "snprintf": {"returned": 16, "errno": null, "output": "[0x7ffe12345678]", "counts": []},
+      "printf": {"returned": 16, "errno": null, "length": 16, "hash": "2b1c7d59508e4af1"},
+      "dprintf": {"returned": 16, "errno": null, "length": 16, "hash": "2b1c7d59508e4af1"}
+    },
+    "pointers/count": {
+      "args": [{"type": "count"}],
+      "snprintf": {"returned": 3, "errno": null, "output": "abc", "counts": [3]},
+      "printf": {"returned": 3, "errno": null, "length": 3, "hash": "e71fa2190541574b"},
+      "dprintf": {"returned": 3, "errno": null, "length": 3, "hash": "e71fa2190541574b"}
+    },
+    "pointers/count-twice": {
+      "args": [{"type": "int", "value": "12345"}, {"type": "count"}, {"type": "count"}],
+      "snprintf": {"returned": 6, "errno": null, "output": "12345|", "counts": [5, 6]},
+      "printf": {"returned": 6, "errno": null, "length": 6, "hash": "f6e3a37e0e66ab4c"},
+      "dprintf": {"returned": 6, "errno": null, "length": 6, "hash": "f6e3a37e0e66ab4c"}
+    },
+    "pointers/count-width-ignored": {
+      "args": [{"type": "count"}],
+      "snprintf": {"returned": 2, "errno": null, "output": "[]", "counts": [1]},
+      "printf": {"returned": 2, "errno": null, "length": 2, "hash": "09612b07b5ecb5a5"},
+      "dprintf": {"returned": 2, "errno": null, "length": 2, "hash": "09612b07b5ecb5a5"}
+    },
+    "pointers/count-char": {
+      "args": [{"type": "int", "value": "1"}, {"type": "count"}],
+      "snprintf": {"returned": 300, "errno": null, "output": "                                                                                                                                                                                                                                                                                                           1", "counts": [44]},
+      "printf": {"returned": 300, "errno": null, "length": 300, "hash": "90391270457da3f2"},
+      "dprintf": {"returned": 300, "errno": null, "length": 300, "hash": "90391270457da3f2"}
+    },
+    "pointers/count-long-long": {
+      "args": [{"type": "string"}, {"type": "count"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "eight...", "counts": [8]},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "8031e35bae60c7d6"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "8031e35bae60c7d6"}
+    },
+    "fixed/pi": {
+      "args": [{"type": "double", "bits": "400921fb54442d11"}],
+      "snprintf": {"returned": 10, "errno": null, "output": "[3.141593]", "counts": []},
+      "printf": {"returned": 10, "errno": null, "length": 10, "hash": "febc9c77d026ff4b"},
+      "dprintf": {"returned": 10, "errno": null, "length": 10, "hash": "febc9c77d026ff4b"}
+    },
+    "fixed/two-places": {
+      "args": [{"type": "double", "bits": "400921f9f01b866e"}],
+      "snprintf": {"returned": 6, "errno": null, "output": "[3.14]", "counts": []},
+      "printf": {"returned": 6, "errno": null, "length": 6, "hash": "df7772ee7e8671e5"},
+      "dprintf": {"returned": 6, "errno": null, "length": 6, "hash": "df7772ee7e8671e5"}
+    },
+    "fixed/half-to-zero": {
+      "args": [{"type": "double", "bits": "3fe0000000000000"}],
+      "snprintf": {"returned": 3, "errno": null, "output": "[0]", "counts": []},
+      "printf": {"returned": 3, "errno": null, "length": 3, "hash": "dc6eda1a20e45119"},
+      "dprintf": {"returned": 3, "errno": null, "length": 3, "hash": "dc6eda1a20e45119"}
+    },
+    "fixed/one-and-half": {
+      "args": [{"type": "double", "bits": "3ff8000000000000"}],
+      "snprintf": {"returned": 3, "errno": null, "output": "[2]", "counts": []},
+      "printf": {"returned": 3, "errno": null, "length": 3, "hash": "dc68161a20de985f"},
+      "dprintf": {"returned": 3, "errno": null, "length": 3, "hash": "dc68161a20de985f"}
+    },
+    "fixed/two-and-half": {
+      "args": [{"type": "double", "bits": "4004000000000000"}],
+      "snprintf": {"returned": 3, "errno": null, "output": "[2]", "counts": []},
+      "printf": {"returned": 3, "errno": null, "length": 3, "hash": "dc68161a20de985f"},
+      "dprintf": {"returned": 3, "errno": null, "length": 3, "hash": "dc68161a20de985f"}
+    },
+    "fixed/quarter": {
+      "args": [{"type": "double", "bits": "3fd0000000000000"}],
+      "snprintf": {"returned": 5, "errno": null, "output": "[0.2]", "counts": []},
+      "printf": {"returned": 5, "errno": null, "length": 5, "hash": "e95c312471a82021"},
+      "dprintf": {"returned": 5, "errno": null, "length": 5, "hash": "e95c312471a82021"}
+    },
+    "fixed/eighth": {
+      "args": [{"type": "double", "bits": "3fc0000000000000"}],
+      "snprintf": {"returned": 6, "errno": null, "output": "[0.12]", "counts": []},
+      "printf": {"returned": 6, "errno": null, "length": 6, "hash": "262c97ed1af923ca"},
+      "dprintf": {"returned": 6, "errno": null, "length": 6, "hash": "262c97ed1af923ca"}
+    },
+    "fixed/not-a-half": {
+      "args": [{"type": "double", "bits": "3fd6666666666666"}],
+      "snprintf": {"returned": 5, "errno": null, "output": "[0.3]", "counts": []},
+      "printf": {"returned": 5, "errno": null, "length": 5, "hash": "e95f6d2471aabbec"},
+      "dprintf": {"returned": 5, "errno": null, "length": 5, "hash": "e95f6d2471aabbec"}
+    },
+    "fixed/one-oh-five": {
+      "args": [{"type": "double", "bits": "3ff0147ae147ae14"}],
+      "snprintf": {"returned": 6, "errno": null, "output": "[1.00]", "counts": []},
+      "printf": {"returned": 6, "errno": null, "length": 6, "hash": "be66b5019deb31d8"},
+      "dprintf": {"returned": 6, "errno": null, "length": 6, "hash": "be66b5019deb31d8"}
+    },
+    "fixed/carry": {
+      "args": [{"type": "double", "bits": "3fefffffca501acb"}],
+      "snprintf": {"returned": 10, "errno": null, "output": "[1.000000]", "counts": []},
+      "printf": {"returned": 10, "errno": null, "length": 10, "hash": "e0f9adc99bfff8e8"},
+      "dprintf": {"returned": 10, "errno": null, "length": 10, "hash": "e0f9adc99bfff8e8"}
+    },
+    "fixed/almost-carry": {
+      "args": [{"type": "double", "bits": "4023ffbe76c8b439"}],
+      "snprintf": {"returned": 7, "errno": null, "output": "[9.999]", "counts": []},
+      "printf": {"returned": 7, "errno": null, "length": 7, "hash": "706a5611b880ab45"},
+      "dprintf": {"returned": 7, "errno": null, "length": 7, "hash": "706a5611b880ab45"}
+    },
+    "fixed/tiny": {
+      "args": [{"type": "double", "bits": "3e7ad7f29abcaf48"}],
+      "snprintf": {"returned": 10, "errno": null, "output": "[0.000000]", "counts": []},
+      "printf": {"returned": 10, "errno": null, "length": 10, "hash": "13db02900df6eb77"},
+      "dprintf": {"returned": 10, "errno": null, "length": 10, "hash": "13db02900df6eb77"}
+    },
+    "fixed/exact-tenth": {
+      "args": [{"type": "double", "bits": "3fb999999999999a"}],
+      "snprintf": {"returned": 24, "errno": null, "output": "[0.10000000000000000555]", "counts": []},
+      "printf": {"returned": 24, "errno": null, "length": 24, "hash": "c49e7c1f10105f17"},
+      "dprintf": {"returned": 24, "errno": null, "length": 24, "hash": "c49e7c1f10105f17"}
+    },
+    "fixed/huge": {
+      "args": [{"type": "double", "bits": "7e37e43c8800759c"}],
+      "snprintf": {"returned": 310, "errno": null, "output": "[1000000000000000052504760255204420248704468581108159154915854115511802457988908195786371375080447864043704443832883878176942523235360430575644792184786706982848387200926575803737830233794788090059368953234970799945081119038967640880074652742780142494579258788820056842838115669472196386865459400540160.000000]", "counts": []},
+      "printf": {"returned": 310, "errno": null, "length": 310, "hash": "fabc3830a88f232f"},
+      "dprintf": {"returned": 310, "errno": null, "length": 310, "hash": "fabc3830a88f232f"}
+    },
+    "fixed/double-max": {
+      "args": [{"type": "double", "bits": "7fefffffffffffff"}],
+      "snprintf": {"returned": 311, "errno": null, "output": "[179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368]", "counts": []},
+      "printf": {"returned": 311, "errno": null, "length": 311, "hash": "d19f45bb3a36c5fc"},
+      "dprintf": {"returned": 311, "errno": null, "length": 311, "hash": "d19f45bb3a36c5fc"}
+    },
+    "fixed/smallest-subnormal": {
+      "args": [{"type": "double", "bits": "0000000000000001"}],
+      "snprintf": {"returned": 1078, "errno": null, "output": "[0.000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004940656458412465441765687928682213723650598026143247644255856825006755072702087518652998363616359923797965646954457177309266567103559397963987747960107818781263007131903114045278458171678489821036887186360569987307230500063874091535649843873124733972731696151400317153853980741262385655911710266585566867681870395603106249319452715914924553293054565444011274801297099995419319894090804165633245247571478690147267801593552386115501348035264934720193790268107107491703332226844753335720832431936092382893458368060106011506169809753078342277318329247904982524730776375927247874656084778203734469699533647017972677717585125660551199131504891101451037862738167250955837389733598993664809941164205702637090279242767544565229087538682506419718265533447265625]", "counts": []},
+      "printf": {"returned": 1078, "errno": null, "length": 1078, "hash": "4ff3a0360e4b3bc6"},
+      "dprintf": {"returned": 1078, "errno": null, "length": 1078, "hash": "4ff3a0360e4b3bc6"}
+    },
+    "fixed/negative-zero": {
+      "args": [{"type": "double", "bits": "8000000000000000"}],
+      "snprintf": {"returned": 11, "errno": null, "output": "[-0.000000]", "counts": []},
+      "printf": {"returned": 11, "errno": null, "length": 11, "hash": "aa46336e9dafd462"},
+      "dprintf": {"returned": 11, "errno": null, "length": 11, "hash": "aa46336e9dafd462"}
+    },
+    "fixed/rounds-to-negative-zero": {
+      "args": [{"type": "double", "bits": "bfd999999999999a"}],
+      "snprintf": {"returned": 4, "errno": null, "output": "[-0]", "counts": []},
+      "printf": {"returned": 4, "errno": null, "length": 4, "hash": "e5db3766243a1f86"},
+      "dprintf": {"returned": 4, "errno": null, "length": 4, "hash": "e5db3766243a1f86"}
+    },
+    "fixed/alt-point": {
+      "args": [{"type": "double", "bits": "3ff0000000000000"}],
+      "snprintf": {"returned": 4, "errno": null, "output": "[1.]", "counts": []},
+      "printf": {"returned": 4, "errno": null, "length": 4, "hash": "7f290765ea69cef0"},
+      "dprintf": {"returned": 4, "errno": null, "length": 4, "hash": "7f290765ea69cef0"}
+    },
+    "fixed/zero-pad": {
+      "args": [{"type": "double", "bits": "c00921f9f01b866e"}],
+      "snprintf": {"returned": 12, "errno": null, "output": "[-00003.142]", "counts": []},
+      "printf": {"returned": 12, "errno": null, "length": 12, "hash": "cb5cfcc577dd91dc"},
+      "dprintf": {"returned": 12, "errno": null, "length": 12, "hash": "cb5cfcc577dd91dc"}
+    },
+    "fixed/left": {
+      "args": [{"type": "double", "bits": "4004000000000000"}],
+      "snprintf": {"returned": 12, "errno": null, "output": "[2.50      ]", "counts": []},
+      "printf": {"returned": 12, "errno": null, "length": 12, "hash": "536138a30d928e8e"},
+      "dprintf": {"returned": 12, "errno": null, "length": 12, "hash": "536138a30d928e8e"}
+    },
+    "fixed/plus": {
+      "args": [{"type": "double", "bits": "3ff8000000000000"}, {"type": "double", "bits": "3ff8000000000000"}],
+      "snprintf": {"returned": 21, "errno": null, "output": "[+1.500000| 1.500000]", "counts": []},
+      "printf": {"returned": 21, "errno": null, "length": 21, "hash": "07bb73eb0ce53a8e"},
+      "dprintf": {"returned": 21, "errno": null, "length": 21, "hash": "07bb73eb0ce53a8e"}
+    },
+    "fixed/upper": {
+      "args": [{"type": "double", "bits": "430c6bf526340000"}],
+      "snprintf": {"returned": 25, "errno": null, "output": "[1000000000000000.000000]", "counts": []},
+      "printf": {"returned": 25, "errno": null, "length": 25, "hash": "57d0eed19e55d91e"},
+      "dprintf": {"returned": 25, "errno": null, "length": 25, "hash": "57d0eed19e55d91e"}
+    },
+    "fixed/infinity": {
+      "args": [{"type": "double", "bits": "7ff0000000000000"}, {"type": "double", "bits": "fff0000000000000"}],
+      "snprintf": {"returned": 10, "errno": null, "output": "[inf|-INF]", "counts": []},
+      "printf": {"returned": 10, "errno": null, "length": 10, "hash": "b76071a0626a3cd0"},
+      "dprintf": {"returned": 10, "errno": null, "length": 10, "hash": "b76071a0626a3cd0"}
+    },
+    "fixed/nan": {
+      "args": [{"type": "double", "bits": "7ff8000000000000"}, {"type": "double", "bits": "fff8000000000000"}],
+      "snprintf": {"returned": 10, "errno": null, "output": "[nan|-NAN]", "counts": []},
+      "printf": {"returned": 10, "errno": null, "length": 10, "hash": "099d6ec702ee0e08"},
+      "dprintf": {"returned": 10, "errno": null, "length": 10, "hash": "099d6ec702ee0e08"}
+    },
+    "fixed/infinity-zero-pad": {
+      "args": [{"type": "double", "bits": "7ff0000000000000"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "[   inf]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "2c3d7e568a087e88"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "2c3d7e568a087e88"}
+    },
+    "fixed/nan-plus": {
+      "args": [{"type": "double", "bits": "7ff8000000000000"}],
+      "snprintf": {"returned": 6, "errno": null, "output": "[+nan]", "counts": []},
+      "printf": {"returned": 6, "errno": null, "length": 6, "hash": "a2fd68c6df4f9ddb"},
+      "dprintf": {"returned": 6, "errno": null, "length": 6, "hash": "a2fd68c6df4f9ddb"}
+    },
+    "exponent/basic": {
+      "args": [{"type": "double", "bits": "40c81cd6c8b43958"}],
+      "snprintf": {"returned": 14, "errno": null, "output": "[1.234568e+04]", "counts": []},
+      "printf": {"returned": 14, "errno": null, "length": 14, "hash": "91d54bfea031288e"},
+      "dprintf": {"returned": 14, "errno": null, "length": 14, "hash": "91d54bfea031288e"}
+    },
+    "exponent/zero": {
+      "args": [{"type": "double", "bits": "0000000000000000"}],
+      "snprintf": {"returned": 14, "errno": null, "output": "[0.000000e+00]", "counts": []},
+      "printf": {"returned": 14, "errno": null, "length": 14, "hash": "c236e868a7e5e0e3"},
+      "dprintf": {"returned": 14, "errno": null, "length": 14, "hash": "c236e868a7e5e0e3"}
+    },
+    "exponent/negative-zero": {
+      "args": [{"type": "double", "bits": "8000000000000000"}],
+      "snprintf": {"returned": 15, "errno": null, "output": "[-0.000000e+00]", "counts": []},
+      "printf": {"returned": 15, "errno": null, "length": 15, "hash": "15fbe8e95a5efb82"},
+      "dprintf": {"returned": 15, "errno": null, "length": 15, "hash": "15fbe8e95a5efb82"}
+    },
+    "exponent/precision-zero": {
+      "args": [{"type": "double", "bits": "4014000000000000"}],
+      "snprintf": {"returned": 7, "errno": null, "output": "[5e+00]", "counts": []},
+      "printf": {"returned": 7, "errno": null, "length": 7, "hash": "bf6dbe006a13d374"},
+      "dprintf": {"returned": 7, "errno": null, "length": 7, "hash": "bf6dbe006a13d374"}
+    },
+    "exponent/tie-even-down": {
+      "args": [{"type": "double", "bits": "4039000000000000"}],
+      "snprintf": {"returned": 7, "errno": null, "output": "[2e+01]", "counts": []},
+      "printf": {"returned": 7, "errno": null, "length": 7, "hash": "5e82ae0f029f2c1e"},
+      "dprintf": {"returned": 7, "errno": null, "length": 7, "hash": "5e82ae0f029f2c1e"}
+    },
+    "exponent/tie-even-up": {
+      "args": [{"type": "double", "bits": "402e000000000000"}],
+      "snprintf": {"returned": 7, "errno": null, "output": "[2e+01]", "counts": []},
+      "printf": {"returned": 7, "errno": null, "length": 7, "hash": "5e82ae0f029f2c1e"},
+      "dprintf": {"returned": 7, "errno": null, "length": 7, "hash": "5e82ae0f029f2c1e"}
+    },
+    "exponent/alt-point": {
+      "args": [{"type": "double", "bits": "3ff0000000000000"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "[1.e+00]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "2e64ed9426f28524"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "2e64ed9426f28524"}
+    },
+    "exponent/carry-exponent": {
+      "args": [{"type": "double", "bits": "4023fffff29406b3"}],
+      "snprintf": {"returned": 14, "errno": null, "output": "[1.000000e+01]", "counts": []},
+      "printf": {"returned": 14, "errno": null, "length": 14, "hash": "27a0a1b92f218ca1"},
+      "dprintf": {"returned": 14, "errno": null, "length": 14, "hash": "27a0a1b92f218ca1"}
+    },
+    "exponent/very-small": {
+      "args": [{"type": "double", "bits": "01a56e1fc2f8f359"}],
+      "snprintf": {"returned": 15, "errno": null, "output": "[1.000000e-300]", "counts": []},
+      "printf": {"returned": 15, "errno": null, "length": 15, "hash": "ce56d0d220f7dbe3"},
+      "dprintf": {"returned": 15, "errno": null, "length": 15, "hash": "ce56d0d220f7dbe3"}
+    },
+    "exponent/double-max": {
+      "args": [{"type": "double", "bits": "7fefffffffffffff"}],
+      "snprintf": {"returned": 15, "errno": null, "output": "[1.797693e+308]", "counts": []},
+      "printf": {"returned": 15, "errno": null, "length": 15, "hash": "fcf2e2129a2328d8"},
+      "dprintf": {"returned": 15, "errno": null, "length": 15, "hash": "fcf2e2129a2328d8"}
+    },
+    "exponent/subnormal": {
+      "args": [{"type": "double", "bits": "0000000000000001"}],
+      "snprintf": {"returned": 15, "errno": null, "output": "[4.940656e-324]", "counts": []},
+      "printf": {"returned": 15, "errno": null, "length": 15, "hash": "70c637661f37f8f4"},
+      "dprintf": {"returned": 15, "errno": null, "length": 15, "hash": "70c637661f37f8f4"}
+    },
+    "exponent/upper": {
+      "args": [{"type": "double", "bits": "3ddb7cdfd9d7bdbb"}],
+      "snprintf": {"returned": 14, "errno": null, "output": "[1.000000E-10]", "counts": []},
+      "printf": {"returned": 14, "errno": null, "length": 14, "hash": "f620c803f32538e1"},
+      "dprintf": {"returned": 14, "errno": null, "length": 14, "hash": "f620c803f32538e1"}
+    },
+    "exponent/third": {
+      "args": [{"type": "double", "bits": "3fd5555555555555"}],
+      "snprintf": {"returned": 23, "errno": null, "output": "[3.333333333333333e-01]", "counts": []},
+      "printf": {"returned": 23, "errno": null, "length": 23, "hash": "f552130a408afa16"},
+      "dprintf": {"returned": 23, "errno": null, "length": 23, "hash": "f552130a408afa16"}
+    },
+    "exponent/width": {
+      "args": [{"type": "double", "bits": "40934a0000000000"}, {"type": "double", "bits": "40934a0000000000"}],
+      "snprintf": {"returned": 27, "errno": null, "output": "[   1.234e+03|1.234e+03   ]", "counts": []},
+      "printf": {"returned": 27, "errno": null, "length": 27, "hash": "ea68e495102088bd"},
+      "dprintf": {"returned": 27, "errno": null, "length": 27, "hash": "ea68e495102088bd"}
+    },
+    "exponent/zero-pad": {
+      "args": [{"type": "double", "bits": "bff8000000000000"}],
+      "snprintf": {"returned": 14, "errno": null, "output": "[-001.500e+00]", "counts": []},
+      "printf": {"returned": 14, "errno": null, "length": 14, "hash": "ebf90164c8c5fe78"},
+      "dprintf": {"returned": 14, "errno": null, "length": 14, "hash": "ebf90164c8c5fe78"}
+    },
+    "general/hundred-thousand": {
+      "args": [{"type": "double", "bits": "40f86a0000000000"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "[100000]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "be301dcdda66a0ba"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "be301dcdda66a0ba"}
+    },
+    "general/million": {
+      "args": [{"type": "double", "bits": "412e848000000000"}],
+      "snprintf": {"returned": 7, "errno": null, "output": "[1e+06]", "counts": []},
+      "printf": {"returned": 7, "errno": null, "length": 7, "hash": "ddc7e9db977ee562"},
+      "dprintf": {"returned": 7, "errno": null, "length": 7, "hash": "ddc7e9db977ee562"}
+    },
+    "general/small": {
+      "args": [{"type": "double", "bits": "3f1a36e2eb1c432d"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "[0.0001]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "71d4b1b2543075fa"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "71d4b1b2543075fa"}
+    },
+    "general/smaller": {
+      "args": [{"type": "double", "bits": "3ee4f8b588e368f1"}],
+      "snprintf": {"returned": 7, "errno": null, "output": "[1e-05]", "counts": []},
+      "printf": {"returned": 7, "errno": null, "length": 7, "hash": "5e0141ab69b2364b"},
+      "dprintf": {"returned": 7, "errno": null, "length": 7, "hash": "5e0141ab69b2364b"}
+    },
+    "general/many-digits": {
+      "args": [{"type": "double", "bits": "419d6f3454000000"}],
+      "snprintf": {"returned": 13, "errno": null, "output": "[1.23457e+08]", "counts": []},
+      "printf": {"returned": 13, "errno": null, "length": 13, "hash": "594a82c63266b301"},
+      "dprintf": {"returned": 13, "errno": null, "length": 13, "hash": "594a82c63266b301"}
+    },
+    "general/zero": {
+      "args": [{"type": "double", "bits": "0000000000000000"}],
+      "snprintf": {"returned": 3, "errno": null, "output": "[0]", "counts": []},
+      "printf": {"returned": 3, "errno": null, "length": 3, "hash": "dc6eda1a20e45119"},
+      "dprintf": {"returned": 3, "errno": null, "length": 3, "hash": "dc6eda1a20e45119"}
+    },
+    "general/alt-one": {
+      "args": [{"type": "double", "bits": "3ff0000000000000"}],
+      "snprintf": {"returned": 9, "errno": null, "output": "[1.00000]", "counts": []},
+      "printf": {"returned": 9, "errno": null, "length": 9, "hash": "c532b4a1b6cb6dde"},
+      "dprintf": {"returned": 9, "errno": null, "length": 9, "hash": "c532b4a1b6cb6dde"}
+    },
+    "general/alt-zero": {
+      "args": [{"type": "double", "bits": "0000000000000000"}],
+      "snprintf": {"returned": 9, "errno": null, "output": "[0.00000]", "counts": []},
+      "printf": {"returned": 9, "errno": null, "length": 9, "hash": "94ea6c050a094527"},
+      "dprintf": {"returned": 9, "errno": null, "length": 9, "hash": "94ea6c050a094527"}
+    },
+    "general/precision-zero": {
+      "args": [{"type": "double", "bits": "3fe0000000000000"}],
+      "snprintf": {"returned": 5, "errno": null, "output": "[0.5]", "counts": []},
+      "printf": {"returned": 5, "errno": null, "length": 5, "hash": "e966312471b074a6"},
+      "dprintf": {"returned": 5, "errno": null, "length": 5, "hash": "e966312471b074a6"}
+    },
+    "general/round-to-ten": {
+      "args": [{"type": "double", "bits": "4023fd7dbf487fcc"}],
+      "snprintf": {"returned": 4, "errno": null, "output": "[10]", "counts": []},
+      "printf": {"returned": 4, "errno": null, "length": 4, "hash": "7ec30b65ea13228a"},
+      "dprintf": {"returned": 4, "errno": null, "length": 4, "hash": "7ec30b65ea13228a"}
+    },
+    "general/round-to-million": {
+      "args": [{"type": "double", "bits": "412e847f00000000"}],
+      "snprintf": {"returned": 7, "errno": null, "output": "[1e+06]", "counts": []},
+      "printf": {"returned": 7, "errno": null, "length": 7, "hash": "ddc7e9db977ee562"},
+      "dprintf": {"returned": 7, "errno": null, "length": 7, "hash": "ddc7e9db977ee562"}
+    },
+    "general/alt-round-to-million": {
+      "args": [{"type": "double", "bits": "412e847f00000000"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "[1.e+06]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "2e6b319426f7645e"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "2e6b319426f7645e"}
+    },
+    "general/exact-tenth": {
+      "args": [{"type": "double", "bits": "3fb999999999999a"}],
+      "snprintf": {"returned": 24, "errno": null, "output": "[0.10000000000000000555]", "counts": []},
+      "printf": {"returned": 24, "errno": null, "length": 24, "hash": "c49e7c1f10105f17"},
+      "dprintf": {"returned": 24, "errno": null, "length": 24, "hash": "c49e7c1f10105f17"}
+    },
+    "general/upper": {
+      "args": [{"type": "double", "bits": "3ddb7cdfd9d7bdbb"}],
+      "snprintf": {"returned": 7, "errno": null, "output": "[1E-10]", "counts": []},
+      "printf": {"returned": 7, "errno": null, "length": 7, "hash": "96d43544f3c1e57d"},
+      "dprintf": {"returned": 7, "errno": null, "length": 7, "hash": "96d43544f3c1e57d"}
+    },
+    "general/small-digits": {
+      "args": [{"type": "double", "bits": "3f202e7ef70994dd"}],
+      "snprintf": {"returned": 13, "errno": null, "output": "[0.000123456]", "counts": []},
+      "printf": {"returned": 13, "errno": null, "length": 13, "hash": "4a595607a48b9bfe"},
+      "dprintf": {"returned": 13, "errno": null, "length": 13, "hash": "4a595607a48b9bfe"}
+    },
+    "general/width": {
+      "args": [{"type": "double", "bits": "400921f9f01b866e"}, {"type": "double", "bits": "400921f9f01b866e"}],
+      "snprintf": {"returned": 23, "errno": null, "output": "[      3.14|3.14      ]", "counts": []},
+      "printf": {"returned": 23, "errno": null, "length": 23, "hash": "65b66d8e18af406d"},
+      "dprintf": {"returned": 23, "errno": null, "length": 23, "hash": "65b66d8e18af406d"}
+    },
+    "general/infinity": {
+      "args": [{"type": "double", "bits": "7ff0000000000000"}, {"type": "double", "bits": "fff8000000000000"}],
+      "snprintf": {"returned": 10, "errno": null, "output": "[inf|-NAN]", "counts": []},
+      "printf": {"returned": 10, "errno": null, "length": 10, "hash": "b6a49e663cc65066"},
+      "dprintf": {"returned": 10, "errno": null, "length": 10, "hash": "b6a49e663cc65066"}
+    },
+    "hex-float/one": {
+      "args": [{"type": "double", "bits": "3ff0000000000000"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "[0x1p+0]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "11dbbe0507427ab7"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "11dbbe0507427ab7"}
+    },
+    "hex-float/tenth": {
+      "args": [{"type": "double", "bits": "3fb999999999999a"}],
+      "snprintf": {"returned": 22, "errno": null, "output": "[0x1.999999999999ap-4]", "counts": []},
+      "printf": {"returned": 22, "errno": null, "length": 22, "hash": "b8cdfd25a052934c"},
+      "dprintf": {"returned": 22, "errno": null, "length": 22, "hash": "b8cdfd25a052934c"}
+    },
+    "hex-float/zero": {
+      "args": [{"type": "double", "bits": "0000000000000000"}, {"type": "double", "bits": "8000000000000000"}],
+      "snprintf": {"returned": 16, "errno": null, "output": "[0x0p+0|-0x0p+0]", "counts": []},
+      "printf": {"returned": 16, "errno": null, "length": 16, "hash": "bddbd669b493d568"},
+      "dprintf": {"returned": 16, "errno": null, "length": 16, "hash": "bddbd669b493d568"}
+    },
+    "hex-float/subnormal": {
+      "args": [{"type": "double", "bits": "0000000000000001"}],
+      "snprintf": {"returned": 25, "errno": null, "output": "[0x0.0000000000001p-1022]", "counts": []},
+      "printf": {"returned": 25, "errno": null, "length": 25, "hash": "308f1fd0ad9b7b70"},
+      "dprintf": {"returned": 25, "errno": null, "length": 25, "hash": "308f1fd0ad9b7b70"}
+    },
+    "hex-float/smallest-normal": {
+      "args": [{"type": "double", "bits": "0010000000000000"}],
+      "snprintf": {"returned": 11, "errno": null, "output": "[0x1p-1022]", "counts": []},
+      "printf": {"returned": 11, "errno": null, "length": 11, "hash": "69b6c9974e294b02"},
+      "dprintf": {"returned": 11, "errno": null, "length": 11, "hash": "69b6c9974e294b02"}
+    },
+    "hex-float/largest": {
+      "args": [{"type": "double", "bits": "7fefffffffffffff"}],
+      "snprintf": {"returned": 25, "errno": null, "output": "[0x1.fffffffffffffp+1023]", "counts": []},
+      "printf": {"returned": 25, "errno": null, "length": 25, "hash": "96087b058e9d17d1"},
+      "dprintf": {"returned": 25, "errno": null, "length": 25, "hash": "96087b058e9d17d1"}
+    },
+    "hex-float/round-up": {
+      "args": [{"type": "double", "bits": "3ff8000000000000"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "[0x2p+0]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "7f56858f87fc389a"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "7f56858f87fc389a"}
+    },
+    "hex-float/round-down": {
+      "args": [{"type": "double", "bits": "4004000000000000"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "[0x1p+1]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "11dec2050744b75a"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "11dec2050744b75a"}
+    },
+    "hex-float/tie-even": {
+      "args": [{"type": "double", "bits": "3ff0800000000000"}],
+      "snprintf": {"returned": 10, "errno": null, "output": "[0x1.0p+0]", "counts": []},
+      "printf": {"returned": 10, "errno": null, "length": 10, "hash": "dbfa8092c31315d1"},
+      "dprintf": {"returned": 10, "errno": null, "length": 10, "hash": "dbfa8092c31315d1"}
+    },
+    "hex-float/tie-odd": {
+      "args": [{"type": "double", "bits": "3ff1800000000000"}],
+      "snprintf": {"returned": 10, "errno": null, "output": "[0x1.2p+0]", "counts": []},
+      "printf": {"returned": 10, "errno": null, "length": 10, "hash": "d12ddbf2700fde4b"},
+      "dprintf": {"returned": 10, "errno": null, "length": 10, "hash": "d12ddbf2700fde4b"}
+    },
+    "hex-float/alt-point": {
+      "args": [{"type": "double", "bits": "3ff0000000000000"}],
+      "snprintf": {"returned": 9, "errno": null, "output": "[0x1.p+0]", "counts": []},
+      "printf": {"returned": 9, "errno": null, "length": 9, "hash": "997d203efcb2b37b"},
+      "dprintf": {"returned": 9, "errno": null, "length": 9, "hash": "997d203efcb2b37b"}
+    },
+    "hex-float/precision": {
+      "args": [{"type": "double", "bits": "3ff0000000000000"}],
+      "snprintf": {"returned": 12, "errno": null, "output": "[0x1.000p+0]", "counts": []},
+      "printf": {"returned": 12, "errno": null, "length": 12, "hash": "0fa85d5b36bf8c49"},
+      "dprintf": {"returned": 12, "errno": null, "length": 12, "hash": "0fa85d5b36bf8c49"}
+    },
+    "hex-float/upper": {
+      "args": [{"type": "double", "bits": "406ff00000000000"}],
+      "snprintf": {"returned": 11, "errno": null, "output": "[0X1.FFP+7]", "counts": []},
+      "printf": {"returned": 11, "errno": null, "length": 11, "hash": "de4279c70a5b9e8c"},
+      "dprintf": {"returned": 11, "errno": null, "length": 11, "hash": "de4279c70a5b9e8c"}
+    },
+    "hex-float/zero-pad": {
+      "args": [{"type": "double", "bits": "3ff0000000000000"}],
+      "snprintf": {"returned": 14, "errno": null, "output": "[0x0000001p+0]", "counts": []},
+      "printf": {"returned": 14, "errno": null, "length": 14, "hash": "12dcd2b74a1bac27"},
+      "dprintf": {"returned": 14, "errno": null, "length": 14, "hash": "12dcd2b74a1bac27"}
+    },
+    "hex-float/plus": {
+      "args": [{"type": "double", "bits": "bfe8000000000000"}],
+      "snprintf": {"returned": 11, "errno": null, "output": "[-0x1.8p-1]", "counts": []},
+      "printf": {"returned": 11, "errno": null, "length": 11, "hash": "4a37b31768e893df"},
+      "dprintf": {"returned": 11, "errno": null, "length": 11, "hash": "4a37b31768e893df"}
+    },
+    "hex-float/special": {
+      "args": [{"type": "double", "bits": "7ff0000000000000"}, {"type": "double", "bits": "7ff8000000000000"}],
+      "snprintf": {"returned": 9, "errno": null, "output": "[inf|NAN]", "counts": []},
+      "printf": {"returned": 9, "errno": null, "length": 9, "hash": "157c03b471e3fb7f"},
+      "dprintf": {"returned": 9, "errno": null, "length": 9, "hash": "157c03b471e3fb7f"}
+    },
+    "long-double/fixed": {
+      "args": [{"type": "long double", "bits": "3fffc000000000000000"}],
+      "snprintf": {"returned": 10, "errno": null, "output": "[1.500000]", "counts": []},
+      "printf": {"returned": 10, "errno": null, "length": 10, "hash": "b27fc25b836debaf"},
+      "dprintf": {"returned": 10, "errno": null, "length": 10, "hash": "b27fc25b836debaf"}
+    },
+    "long-double/tenth": {
+      "args": [{"type": "long double", "bits": "3ffbcccccccccccccccd"}],
+      "snprintf": {"returned": 29, "errno": null, "output": "[0.1000000000000000000013553]", "counts": []},
+      "printf": {"returned": 29, "errno": null, "length": 29, "hash": "2c945a74374f3737"},
+      "dprintf": {"returned": 29, "errno": null, "length": 29, "hash": "2c945a74374f3737"}
+    },
+    "long-double/largest": {
+      "args": [{"type": "long double", "bits": "7ffeffffffffffffffff"}],
+      "snprintf": {"returned": 15, "errno": null, "output": "[1.18973e+4932]", "counts": []},
+      "printf": {"returned": 15, "errno": null, "length": 15, "hash": "c105409cefbed50e"},
+      "dprintf": {"returned": 15, "errno": null, "length": 15, "hash": "c105409cefbed50e"}
+    },
+    "long-double/smallest-normal": {
+      "args": [{"type": "long double", "bits": "00018000000000000000"}],
+      "snprintf": {"returned": 16, "errno": null, "output": "[3.362103e-4932]", "counts": []},
+      "printf": {"returned": 16, "errno": null, "length": 16, "hash": "003ce475f0ca3525"},
+      "dprintf": {"returned": 16, "errno": null, "length": 16, "hash": "003ce475f0ca3525"}
+    },
+    "long-double/smallest": {
+      "args": [{"type": "long double", "bits": "00000000000000000001"}],
+      "snprintf": {"returned": 16, "errno": null, "output": "[3.645200e-4951]", "counts": []},
+      "printf": {"returned": 16, "errno": null, "length": 16, "hash": "a86e75b2d3fe8964"},
+      "dprintf": {"returned": 16, "errno": null, "length": 16, "hash": "a86e75b2d3fe8964"}
+    },
+    "long-double/negative-zero": {
+      "args": [{"type": "long double", "bits": "80000000000000000000"}],
+      "snprintf": {"returned": 11, "errno": null, "output": "[-0.000000]", "counts": []},
+      "printf": {"returned": 11, "errno": null, "length": 11, "hash": "aa46336e9dafd462"},
+      "dprintf": {"returned": 11, "errno": null, "length": 11, "hash": "aa46336e9dafd462"}
+    },
+    "long-double/ll-float": {
+      "args": [{"type": "long double", "bits": "4000a000000000000000"}],
+      "snprintf": {"returned": 10, "errno": null, "output": "[2.500000]", "counts": []},
+      "printf": {"returned": 10, "errno": null, "length": 10, "hash": "673478591c2bba36"},
+      "dprintf": {"returned": 10, "errno": null, "length": 10, "hash": "673478591c2bba36"}
+    },
+    "long-double/hex-one": {
+      "args": [{"type": "long double", "bits": "3fff8000000000000000"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "[0x8p-3]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "843f9442ef20ebcd"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "843f9442ef20ebcd"}
+    },
+    "long-double/hex-three": {
+      "args": [{"type": "long double", "bits": "4000c000000000000000"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "[0xcp-2]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "f4f55a4188a7cce5"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "f4f55a4188a7cce5"}
+    },
+    "long-double/hex-round-carry": {
+      "args": [{"type": "long double", "bits": "4002f800000000000000"}],
+      "snprintf": {"returned": 8, "errno": null, "output": "[0x1p+4]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "11e8be05074d0513"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "11e8be05074d0513"}
+    },
+    "long-double/upper-special": {
+      "args": [{"type": "long double", "bits": "7fff8000000000000000"}, {"type": "long double", "bits": "ffffc000000000000000"}],
+      "snprintf": {"returned": 10, "errno": null, "output": "[INF|-NAN]", "counts": []},
+      "printf": {"returned": 10, "errno": null, "length": 10, "hash": "a75b3b9def5e3b06"},
+      "dprintf": {"returned": 10, "errno": null, "length": 10, "hash": "a75b3b9def5e3b06"}
+    },
+    "unknown/unknown": {
+      "args": [],
+      "snprintf": {"returned": 4, "errno": null, "output": "[%y]", "counts": []},
+      "printf": {"returned": 4, "errno": null, "length": 4, "hash": "2d283b664d2e1573"},
+      "dprintf": {"returned": 4, "errno": null, "length": 4, "hash": "2d283b664d2e1573"}
+    },
+    "unknown/unknown-flags": {
+      "args": [],
+      "snprintf": {"returned": 8, "errno": null, "output": "[%-5.3y]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "4da228c8977c3832"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "4da228c8977c3832"}
+    },
+    "unknown/unknown-length": {
+      "args": [],
+      "snprintf": {"returned": 4, "errno": null, "output": "[%y]", "counts": []},
+      "printf": {"returned": 4, "errno": null, "length": 4, "hash": "2d283b664d2e1573"},
+      "dprintf": {"returned": 4, "errno": null, "length": 4, "hash": "2d283b664d2e1573"}
+    },
+    "unknown/unknown-star": {
+      "args": [{"type": "int", "value": "7"}],
+      "snprintf": {"returned": 5, "errno": null, "output": "[%7y]", "counts": []},
+      "printf": {"returned": 5, "errno": null, "length": 5, "hash": "f3f3ced409836d38"},
+      "dprintf": {"returned": 5, "errno": null, "length": 5, "hash": "f3f3ced409836d38"}
+    },
+    "unknown/unknown-flag-order": {
+      "args": [],
+      "snprintf": {"returned": 9, "errno": null, "output": "[%#'+0Iy]", "counts": []},
+      "printf": {"returned": 9, "errno": null, "length": 9, "hash": "d6ee04b60512a45d"},
+      "dprintf": {"returned": 9, "errno": null, "length": 9, "hash": "d6ee04b60512a45d"}
+    },
+    "unknown/unknown-then-number": {
+      "args": [{"type": "int", "value": "42"}],
+      "snprintf": {"returned": 7, "errno": null, "output": "[%y 42]", "counts": []},
+      "printf": {"returned": 7, "errno": null, "length": 7, "hash": "4ae494a9c039bc51"},
+      "dprintf": {"returned": 7, "errno": null, "length": 7, "hash": "4ae494a9c039bc51"}
+    },
+    "unknown/two-lengths": {
+      "args": [{"type": "long", "value": "1"}],
+      "snprintf": {"returned": 5, "errno": null, "output": "[%ld]", "counts": []},
+      "printf": {"returned": 5, "errno": null, "length": 5, "hash": "44010dd4c75a5b78"},
+      "dprintf": {"returned": 5, "errno": null, "length": 5, "hash": "44010dd4c75a5b78"}
+    },
+    "unknown/dangling": {
+      "args": [],
+      "snprintf": {"returned": -1, "errno": "EINVAL", "output": "abc", "counts": []},
+      "printf": {"returned": -1, "errno": "EINVAL", "length": 0, "hash": "cbf29ce484222325"},
+      "dprintf": {"returned": -1, "errno": "EINVAL", "length": 0, "hash": "cbf29ce484222325"}
+    },
+    "unknown/dangling-flags": {
+      "args": [],
+      "snprintf": {"returned": -1, "errno": "EINVAL", "output": "abc", "counts": []},
+      "printf": {"returned": -1, "errno": "EINVAL", "length": 0, "hash": "cbf29ce484222325"},
+      "dprintf": {"returned": -1, "errno": "EINVAL", "length": 0, "hash": "cbf29ce484222325"}
+    },
+    "unknown/dangling-after-unknown": {
+      "args": [],
+      "snprintf": {"returned": 7, "errno": null, "output": "%y|abc%", "counts": []},
+      "printf": {"returned": 7, "errno": null, "length": 7, "hash": "28fa75dcbe2634ca"},
+      "dprintf": {"returned": 7, "errno": null, "length": 7, "hash": "28fa75dcbe2634ca"}
+    },
+    "unknown/dangling-after-h": {
+      "args": [{"type": "char", "value": "104"}],
+      "snprintf": {"returned": 6, "errno": null, "output": "h|abc%", "counts": []},
+      "printf": {"returned": 6, "errno": null, "length": 6, "hash": "7a353bb93766f17e"},
+      "dprintf": {"returned": 6, "errno": null, "length": 6, "hash": "7a353bb93766f17e"}
+    },
+    "unknown/digit-after-star": {
+      "args": [{"type": "int", "value": "3"}, {"type": "int", "value": "42"}],
+      "snprintf": {"returned": 6, "errno": null, "output": "[%30d]", "counts": []},
+      "printf": {"returned": 6, "errno": null, "length": 6, "hash": "883fb26bcef7fc49"},
+      "dprintf": {"returned": 6, "errno": null, "length": 6, "hash": "883fb26bcef7fc49"}
+    },
+    "unknown/star-as-conversion": {
+      "args": [{"type": "int", "value": "3"}],
+      "snprintf": {"returned": 6, "errno": null, "output": "[%5*d]", "counts": []},
+      "printf": {"returned": 6, "errno": null, "length": 6, "hash": "f2134838be9b9541"},
+      "dprintf": {"returned": 6, "errno": null, "length": 6, "hash": "f2134838be9b9541"}
+    },
+    "unknown/double-point": {
+      "args": [],
+      "snprintf": {"returned": 8, "errno": null, "output": "[%.0.3d]", "counts": []},
+      "printf": {"returned": 8, "errno": null, "length": 8, "hash": "384ec696bf12e567"},
+      "dprintf": {"returned": 8, "errno": null, "length": 8, "hash": "384ec696bf12e567"}
+    },
+    "limits/width-too-large": {
+      "args": [{"type": "int", "value": "1"}],
+      "snprintf": {"returned": -1, "errno": "EOVERFLOW", "output": "abc", "counts": []},
+      "printf": {"returned": -1, "errno": "EOVERFLOW", "length": 0, "hash": "cbf29ce484222325"},
+      "dprintf": {"returned": -1, "errno": "EOVERFLOW", "length": 0, "hash": "cbf29ce484222325"}
+    },
+    "limits/precision-too-large": {
+      "args": [{"type": "int", "value": "1"}],
+      "snprintf": {"returned": -1, "errno": "EOVERFLOW", "output": "[", "counts": []},
+      "printf": {"returned": -1, "errno": "EOVERFLOW", "length": 0, "hash": "cbf29ce484222325"},
+      "dprintf": {"returned": -1, "errno": "EOVERFLOW", "length": 0, "hash": "cbf29ce484222325"}
+    },
+    "limits/total-too-large": {
+      "args": [{"type": "int", "value": "1"}, {"type": "int", "value": "2"}],
+      "snprintf": {"returned": -1, "errno": "EOVERFLOW", "output": "                               ", "counts": []},
+      "printf": {"returned": -1, "errno": "EOVERFLOW", "length": 2147483648, "hash": "3efc712e83f198c2"},
+      "dprintf": {"returned": -1, "errno": "EOVERFLOW", "length": 2147483648, "hash": "3efc712e83f198c2"}
+    },
+    "limits/star-int-min": {
+      "args": [{"type": "int", "value": "-2147483648"}, {"type": "int", "value": "1"}],
+      "snprintf": {"returned": -1, "errno": "EOVERFLOW", "output": "[1                             ", "counts": []},
+      "printf": {"returned": -1, "errno": "EOVERFLOW", "length": 2147483650, "hash": "43d295e9b5eccf22"},
+      "dprintf": {"returned": -1, "errno": "EOVERFLOW", "length": 2147483650, "hash": "43d295e9b5eccf22"}
+    },
+    "limits/wide-width": {
+      "args": [{"type": "int", "value": "1"}],
+      "snprintf": {"returned": 10000, "errno": null, "output": "                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               1", "counts": []},
+      "printf": {"returned": 10000, "errno": null, "length": 10000, "hash": "0782fef06795f9e2"},
+      "dprintf": {"returned": 10000, "errno": null, "length": 10000, "hash": "0782fef06795f9e2"}
+    },
+    "limits/wide-precision": {
+      "args": [{"type": "int", "value": "1"}],
+      "snprintf": {"returned": 12000, "errno": null, "output": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001", "counts": []},
+      "printf": {"returned": 12000, "errno": null, "length": 12000, "hash": "9c9ad7d31c917af2"},
+      "dprintf": {"returned": 12000, "errno": null, "length": 12000, "hash": "9c9ad7d31c917af2"}
+    },
+    "limits/long-fraction": {
+      "args": [{"type": "double", "bits": "01a56e1fc2f8f359"}],
+      "snprintf": {"returned": 404, "errno": null, "output": "[0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000250590918352087596856961468077037052499253423199004660431840514846763028121819501009]", "counts": []},
+      "printf": {"returned": 404, "errno": null, "length": 404, "hash": "e0e96814dc7a3b49"},
+      "dprintf": {"returned": 404, "errno": null, "length": 404, "hash": "e0e96814dc7a3b49"}
+    },
+    "limits/bit-width-invalid": {
+      "args": [{"type": "int", "value": "1"}],
+      "snprintf": {"returned": -1, "errno": "EINVAL", "output": "ab", "counts": []},
+      "printf": {"returned": -1, "errno": "EINVAL", "length": 0, "hash": "cbf29ce484222325"},
+      "dprintf": {"returned": -1, "errno": "EINVAL", "length": 0, "hash": "cbf29ce484222325"}
+    },
+    "limits/bit-width-missing": {
+      "args": [{"type": "int", "value": "1"}],
+      "snprintf": {"returned": -1, "errno": "EINVAL", "output": "[", "counts": []},
+      "printf": {"returned": -1, "errno": "EINVAL", "length": 0, "hash": "cbf29ce484222325"},
+      "dprintf": {"returned": -1, "errno": "EINVAL", "length": 0, "hash": "cbf29ce484222325"}
+    },
+    "limits/bit-width-ahead": {
+      "args": [{"type": "int", "value": "1"}],
+      "snprintf": {"returned": -1, "errno": "EINVAL", "output": "", "counts": []},
+      "printf": {"returned": -1, "errno": "EINVAL", "length": 0, "hash": "cbf29ce484222325"},
+      "dprintf": {"returned": -1, "errno": "EINVAL", "length": 0, "hash": "cbf29ce484222325"}
+    },
+    "quirks/i18n-float": {
+      "args": [{"type": "double", "bits": "3ff8000000000000"}],
+      "snprintf": {"returned": 3, "errno": null, "output": "[.]", "counts": []},
+      "printf": {"returned": 3, "errno": null, "length": 3, "hash": "dc90d61a210130b3"},
+      "dprintf": {"returned": 3, "errno": null, "length": 3, "hash": "dc90d61a210130b3"}
+    },
+    "quirks/i18n-float-width": {
+      "args": [{"type": "double", "bits": "3ff8000000000000"}],
+      "snprintf": {"returned": 5, "errno": null, "output": "[  .]", "counts": []},
+      "printf": {"returned": 5, "errno": null, "length": 5, "hash": "618ccbaa191130e3"},
+      "dprintf": {"returned": 5, "errno": null, "length": 5, "hash": "618ccbaa191130e3"}
+    },
+    "quirks/i18n-hex-float": {
+      "args": [{"type": "double", "bits": "3ff8000000000000"}],
+      "snprintf": {"returned": 10, "errno": null, "output": "[0x1.8p+0]", "counts": []},
+      "printf": {"returned": 10, "errno": null, "length": 10, "hash": "a2ff17d0349ec649"},
+      "dprintf": {"returned": 10, "errno": null, "length": 10, "hash": "a2ff17d0349ec649"}
+    },
+    "quirks/h-float": {
+      "args": [{"type": "double", "bits": "3ff8000000000000"}],
+      "snprintf": {"returned": 10, "errno": null, "output": "[1.500000]", "counts": []},
+      "printf": {"returned": 10, "errno": null, "length": 10, "hash": "b27fc25b836debaf"},
+      "dprintf": {"returned": 10, "errno": null, "length": 10, "hash": "b27fc25b836debaf"}
+    },
+    "quirks/l-float": {
+      "args": [{"type": "double", "bits": "3ff8000000000000"}],
+      "snprintf": {"returned": 10, "errno": null, "output": "[1.500000]", "counts": []},
+      "printf": {"returned": 10, "errno": null, "length": 10, "hash": "b27fc25b836debaf"},
+      "dprintf": {"returned": 10, "errno": null, "length": 10, "hash": "b27fc25b836debaf"}
+    },
+    "quirks/z-upper": {
+      "args": [{"type": "size_t", "value": "5"}],
+      "snprintf": {"returned": 3, "errno": null, "output": "[5]", "counts": []},
+      "printf": {"returned": 3, "errno": null, "length": 3, "hash": "dc7fd61a20f2bd80"},
+      "dprintf": {"returned": 3, "errno": null, "length": 3, "hash": "dc7fd61a20f2bd80"}
+    }
+  }
+}
