@@ -38,11 +38,15 @@ NAME		=	libmy.a
 UNIT_TESTS	=	unit_tests
 GOLDEN		=	golden_tests
 RECORDER	=	golden_record
+MATRIX		=	matrix_tests
+FUZZ		=	fuzz_tests
 GENERATED	=	tests/golden/cases.gen.c
 CASES		=	tests/golden/cases.json
 REFERENCE	=	tests/golden/glibc.json
 TEST_FLAGS	=	-std=c11 -Wall -Wextra -Wno-format -Wno-format-extra-args \
 				-Wno-format-zero-length -g
+SANITIZE	=	-fsanitize=address,undefined -fno-sanitize-recover=all \
+				-fno-omit-frame-pointer
 TEST_IMAGE	=	my-printf-glibc
 
 all: $(NAME)
@@ -66,6 +70,14 @@ $(RECORDER): $(CASES) tests/golden/generate.py tests/golden/record.c \
 	$(CC) $(TEST_FLAGS) -Itests/golden -o $@ tests/golden/record.c \
 		tests/golden/capture.c
 
+$(MATRIX): $(SRC) tests/compare/compare.c tests/compare/matrix.c
+	$(CC) $(TEST_FLAGS) -O1 $(EXTRA) $(CPPFLAGS) -Itests/compare -o $@ \
+		$(SRC) tests/compare/compare.c tests/compare/matrix.c
+
+$(FUZZ): $(SRC) tests/compare/compare.c tests/compare/fuzz.c
+	$(CC) $(TEST_FLAGS) -O1 $(EXTRA) $(CPPFLAGS) -Itests/compare -o $@ \
+		$(SRC) tests/compare/compare.c tests/compare/fuzz.c -lm
+
 unit: $(UNIT_TESTS)
 	./$(UNIT_TESTS)
 
@@ -75,7 +87,23 @@ golden: $(GOLDEN)
 reference: $(RECORDER)
 	./$(RECORDER) > $(REFERENCE).tmp && mv $(REFERENCE).tmp $(REFERENCE)
 
-tests_run: unit golden
+matrix: $(MATRIX)
+	./$(MATRIX)
+
+fuzz: $(FUZZ)
+	./$(FUZZ) $(or $(SEED),1) $(or $(RUNS),200000)
+
+# The two cases of 2^31 bytes stay out of the slow runs: plain golden covers them.
+sanitize: fclean_tests
+	$(MAKE) $(GOLDEN) $(MATRIX) $(FUZZ) EXTRA="$(SANITIZE)"
+	./$(GOLDEN) --skip-huge && ./$(MATRIX) && ./$(FUZZ) 7 50000
+	$(MAKE) fclean_tests
+
+valgrind: fclean_tests $(GOLDEN)
+	valgrind --error-exitcode=1 --leak-check=full --errors-for-leak-kinds=all \
+		--trace-children=yes -q ./$(GOLDEN) --skip-huge
+
+tests_run: unit golden matrix fuzz sanitize valgrind
 
 # The reference environment (glibc 2.41, x86-64), for machines without it.
 docker_tests:
@@ -87,13 +115,13 @@ clean:
 	rm -f $(OBJ) *.gcda *.gcno
 
 fclean_tests:
-	rm -f $(UNIT_TESTS) $(GOLDEN) $(RECORDER) $(GENERATED) \
-		tests/golden/cases.rec.c
+	rm -f $(UNIT_TESTS) $(GOLDEN) $(RECORDER) $(MATRIX) $(FUZZ) \
+		$(GENERATED) tests/golden/cases.rec.c
 
 fclean: clean fclean_tests
 	rm -f $(NAME)
 
 re: fclean all
 
-.PHONY: all unit golden reference tests_run docker_tests clean fclean_tests \
-	fclean re
+.PHONY: all unit golden reference matrix fuzz sanitize valgrind tests_run \
+	docker_tests clean fclean_tests fclean re
